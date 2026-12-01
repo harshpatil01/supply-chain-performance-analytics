@@ -35,7 +35,7 @@ export function Overview({ result, trace }: { result: LabResult; trace: readonly
               Delivery Performance <em className="text-primary">Analytics Lab</em>
             </h1>
             <p style={delay(160)} className="mt-4 max-w-xl text-[0.95rem] sm:text-base animate-fade-up leading-relaxed text-muted-foreground">
-              Coursework Question 3, rebuilt: which of nine order, supplier and operations factors relate to delivery
+              Coursework Question 3 of 3, rebuilt: which of nine order, supplier and operations factors relate to delivery
               performance, and does the regression that says so survive a multicollinearity check? Walk through
               correlation, VIF screening, multiple regression and a refit without a high-VIF predictor, on a fresh
               synthetic 400-order dataset.
@@ -44,11 +44,11 @@ export function Overview({ result, trace }: { result: LabResult; trace: readonly
               <HeroTrace values={trace} noise={result.settings.noise} />
             </div>
             <a
-              href="#case-study"
+              href="#coursework-scope"
               style={delay(220)}
               className="mt-5 inline-flex animate-fade-up items-center gap-1.5 rounded text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:underline"
             >
-              Read the 30-second case study <span aria-hidden>↓</span>
+              See the full coursework scope <span aria-hidden>↓</span>
             </a>
             <div style={delay(280)} className="mt-5 flex animate-fade-up flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">

@@ -10,6 +10,7 @@ import { CaseStudy } from "./CaseStudy";
 import { ComparisonSection } from "./ComparisonSection";
 import { ControlPanel } from "./ControlPanel";
 import { CorrelationSection } from "./CorrelationSection";
+import { CourseworkScope } from "./CourseworkScope";
 import { DataSection } from "./DataSection";
 import { InterpretationPanel } from "./InterpretationPanel";
 import { MulticollinearitySection } from "./MulticollinearitySection";
@@ -21,7 +22,8 @@ const TRACE_ORDERS = 64;
 
 const NAV = [
   ["Overview", "#overview"],
-  ["Case study", "#case-study"],
+  ["Scope", "#coursework-scope"],
+  ["Q3 case study", "#case-study"],
   ["Correlation", "#correlation"],
   ["Regression", "#regression"],
   ["Multicollinearity", "#multicollinearity"],
@@ -107,7 +109,8 @@ export function LabPage() {
 
       <Overview result={result} trace={trace} />
 
-      <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-12 px-4 pt-12 sm:px-6 lg:px-8">
+        <CourseworkScope />
         <CaseStudy result={result} />
       </div>
 

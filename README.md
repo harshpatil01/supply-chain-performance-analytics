@@ -4,18 +4,21 @@
 
 > University Project (SRH Hamburg), collaborative coursework, 2024; independently rebuilt as an interactive demo in 2026.
 
-## Coursework question (scope)
+## Coursework scope and rebuild boundary
 
-The original coursework's **Question 3** asked students to use the course's *Delivery Performance Dataset* to:
+The collaborative 2024 SRH Hamburg *Business Intelligence and Big Data* examination contained three questions. This README and the app's compact scope map summarize all three at a high level while keeping course datasets, answers and original visuals out of the rebuild:
 
-1. Perform multivariate descriptive statistics.
-2. Produce scatter plots and Pearson correlations between delivery performance and nine independent variables (Order Volume, Order Frequency, Supplier Capacity, Geographical Distance, Supplier Own Performance Metrics, Inventory Levels, Production Efficiency, Supply Chain Disruptions, Communication Effectiveness), and interpret each relationship.
-3. Check predictor multicollinearity using a correlation matrix and VIF.
-4. Fit a regression and assess R², adjusted R² and significance.
-5. Consider removing high-correlation / high-VIF predictors, refit, and compare fit and significance.
-6. Interpret the regression equation.
+1. **Q1 — Sales and margin exploration:** combine five transaction tables and explore sales and sales margin across 2008–2010. **Coursework scope only; not rebuilt in this app.**
+2. **Q2 — Three-group comparison:** use descriptive statistics, normality checks and ANOVA to compare three groups and interpret the hypothesis test. **Coursework scope only; not rebuilt in this app.**
+3. **Q3 — Delivery-performance drivers:** use the course's *Delivery Performance Dataset* to:
+   - perform multivariate descriptive statistics;
+   - produce scatter plots and Pearson correlations between delivery performance and nine independent variables (Order Volume, Order Frequency, Supplier Capacity, Geographical Distance, Supplier Own Performance Metrics, Inventory Levels, Production Efficiency, Supply Chain Disruptions, Communication Effectiveness), and interpret each relationship;
+   - check predictor multicollinearity using a correlation matrix and VIF;
+   - fit a regression and assess R², adjusted R² and significance;
+   - consider removing high-correlation / high-VIF predictors, refit, and compare fit and significance;
+   - interpret the regression equation.
 
-This rebuild walks through the same six steps on **fresh synthetic data** with nine matching predictors (for example, "Supplier Own Performance Metrics" becomes a 1–5 supplier performance rating, "Supply Chain Disruptions" a 0–10 disruption index). The course dataset and every original numeric result, correlation, VIF, regression equation, slide visual and chart are **not** used or reproduced.
+**The live interactive lab implements Q3 only.** It walks through the same six analytical steps on **fresh synthetic data** with nine matching predictors (for example, "Supplier Own Performance Metrics" becomes a 1–5 supplier performance rating, "Supply Chain Disruptions" a 0–10 disruption index). Q1 and Q2 are context, not features. No student grades, transaction rows, course dataset, original numeric result, correlation, VIF, regression equation, answer chart, slide visual or screenshot is used or reproduced.
 
 ## Problem and context
 
@@ -32,6 +35,7 @@ This is a **learning prototype**, not an analytical tool used in a business. It 
 ## Features
 
 - **30-second executive overview** with count-up KPIs (R², adjusted R², observations, highest VIF), a line of the first 64 generated delivery scores that draws in on load, morphs when inputs change and carries a travelling marker, and a one-line read-out of the current model.
+- **Three-question coursework scope map.** Q1 (sales/margin exploration) and Q2 (three-group ANOVA comparison) are clearly labelled as coursework context not rebuilt here; Q3 is labelled as the interactive module. The map includes attribution and an explicit no-exam-data/no-answers boundary.
 - **Case study strip: coursework question → analysis → model comparison.** What Question 3 asked (course scope, 2024), the six-step analysis path with a current value per step (this synthetic rebuild, 2026), and what a visitor can change. Course scope and rebuild boundaries are stated side by side.
 - **Control panel:** noise level, predictor correlation strength, number of observations, predictor selection, diagnostics stress tests (exact duplicate predictor, constant predictor), reset and CSV download.
 - **Pearson correlation** of each selected predictor with delivery performance, plus an interactive scatterplot with a least-squares line for any predictor.
@@ -88,7 +92,7 @@ src/
     distributions.ts  t and F distributions (incomplete beta)
     stats.ts          Pearson, matrix inversion, OLS, VIF, edge-case handling
     lab.ts            one deterministic recomputation + plain-language interpretation
-  components/lab/     overview, control panel, charts, tables, sections
+  components/lab/     overview, coursework scope map, control panel, charts, tables, sections
   hooks/              count-up and reduced-motion hooks
   routes/index.tsx    the single page
   test/               unit tests
