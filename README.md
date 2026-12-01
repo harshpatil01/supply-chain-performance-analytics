@@ -31,8 +31,8 @@ This is a **learning prototype**, not an analytical tool used in a business. It 
 
 ## Features
 
-- **30-second executive overview** with count-up KPIs (R², adjusted R², observations, highest VIF), a line of the first 64 generated delivery scores that draws in on load and morphs when inputs change, and a live one-line read-out.
-- **Case study strip: coursework question → analysis → model comparison.** What Question 3 asked (course scope, 2024), the six-step analysis path with a live value per step (this synthetic rebuild, 2026), and what a visitor can change. Course scope and rebuild boundaries are stated side by side.
+- **30-second executive overview** with count-up KPIs (R², adjusted R², observations, highest VIF), a line of the first 64 generated delivery scores that draws in on load, morphs when inputs change and carries a travelling marker, and a one-line read-out of the current model.
+- **Case study strip: coursework question → analysis → model comparison.** What Question 3 asked (course scope, 2024), the six-step analysis path with a current value per step (this synthetic rebuild, 2026), and what a visitor can change. Course scope and rebuild boundaries are stated side by side.
 - **Control panel:** noise level, predictor correlation strength, number of observations, predictor selection, diagnostics stress tests (exact duplicate predictor, constant predictor), reset and CSV download.
 - **Pearson correlation** of each selected predictor with delivery performance, plus an interactive scatterplot with a least-squares line for any predictor.
 - **OLS multiple regression:** the fitted equation in raw units with a worked reading of its largest term, coefficients, intercept, standard errors, t, two-sided p-values, 95% confidence intervals, standardized β, R², adjusted R², F-test, sample size, residual summary, and the known generating slope for comparison.
@@ -40,7 +40,7 @@ This is a **learning prototype**, not an analytical tool used in a business. It 
 - **Baseline vs reduced model:** remove one predictor and see how R², adjusted R², residual SE, VIFs and the remaining coefficients move.
 - **Helpful failures** instead of broken numbers for no predictors, too few observations, zero-variance predictors, a constant outcome and singular matrices.
 - **Plain-language interpretation panel** (screen-reader friendly, polite live region) generated from the current results.
-- **Restrained motion:** a staggered entrance for the overview, analysis-path steps that appear in sequence once when scrolled into view, count-up numbers, easing bars and chart transitions, a one-shot highlight across each chart panel and path step after every real recomputation, and a header counter of recalculations with the measured compute time. An “Analysis running…” trace shows only while a deferred recomputation is pending. Nothing loops or autoplays; all motion is removed under `prefers-reduced-motion`. No fake live data, clocks or tickers.
+- **Purposeful motion:** a luminous marker continuously travels along the hero line of real synthetic delivery scores, reading out the order and score it passes (captioned “Synthetic sample · interactive analysis”, with a Pause motion button; it stops when scrolled off-screen). Also a staggered entrance for the overview, analysis-path steps that light up in sequence when scrolled into view and again via **Replay analysis path**, count-up numbers, easing bars and chart transitions, a one-shot highlight across each chart panel and path step after every real recomputation, and a header counter of recalculations with the measured compute time. An “Analysis running…” trace shows only while a deferred recomputation is pending. No fake live data, clocks or tickers; all motion is removed under `prefers-reduced-motion` (the marker rests on the last point).
 - Keyboard accessible (sliders, checkboxes, radios, selects, skip link) and responsive down to phone widths.
 
 ## Methods and formulas

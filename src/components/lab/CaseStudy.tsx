@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, BookOpen, Route as RouteIcon, SlidersHorizontal } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowRight, BookOpen, RotateCcw, Route as RouteIcon, SlidersHorizontal } from "lucide-react";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { maxVif, strongestCorrelation, type LabResult } from "@/lib/analysis/lab";
 import { cn } from "@/lib/utils";
 import { useRecalcVersion } from "./recalc";
@@ -38,10 +39,15 @@ const TRY = [
 
 type RevealState = "static" | "armed" | "play";
 
-/** Plays the step sequence once, when the path first scrolls into view. Static without JS or with reduced motion. */
-function useRevealOnce<T extends Element>() {
+/**
+ * Plays the step sequence when the path first scrolls into view, and again on replay().
+ * Static without JS or with reduced motion; `run` changes per play so the steps remount and restart.
+ */
+function useRevealPath<T extends Element>() {
   const ref = useRef<T>(null);
   const [state, setState] = useState<RevealState>("static");
+  const [run, setRun] = useState(0);
+  const reduced = useReducedMotion();
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -59,7 +65,12 @@ function useRevealOnce<T extends Element>() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  return [ref, state] as const;
+  const replay = useCallback(() => {
+    if (reduced) return;
+    setRun((r) => r + 1);
+    setState("play");
+  }, [reduced]);
+  return { ref, state: reduced ? ("static" as const) : state, run, replay, reduced };
 }
 
 function buildSteps(result: LabResult) {
@@ -131,7 +142,7 @@ function Connector() {
 
 export function CaseStudy({ result }: { result: LabResult }) {
   const version = useRecalcVersion();
-  const [pathRef, reveal] = useRevealOnce<HTMLOListElement>();
+  const { ref: pathRef, state: reveal, run, replay, reduced } = useRevealPath<HTMLOListElement>();
   const steps = buildSteps(result);
 
   return (
@@ -164,11 +175,24 @@ export function CaseStudy({ result }: { result: LabResult }) {
         <Connector />
 
         <div className="rounded-xl border border-primary/30 bg-card p-5 shadow-panel">
-          <ColumnHeading icon={RouteIcon} tag="This rebuild · 2026" title="The analysis path, live" />
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+            <ColumnHeading icon={RouteIcon} tag="This rebuild · 2026" title="The analysis path, interactive" />
+            <button
+              type="button"
+              onClick={replay}
+              disabled={reduced}
+              aria-describedby={reduced ? "replay-note" : undefined}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden disabled:opacity-60"
+            >
+              <RotateCcw aria-hidden className="size-3.5" />
+              Replay analysis path
+            </button>
+          </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             Same questions, answered on fresh synthetic data. Each value below updates when you change an input.
+            {reduced ? <span id="replay-note"> Replay is off because your device asks for reduced motion; all steps are shown.</span> : null}
           </p>
-          <ol ref={pathRef} className="relative mt-4 space-y-1">
+          <ol key={run} ref={pathRef} className="relative mt-4 space-y-1">
             <span
               aria-hidden
               className={cn("absolute top-3 bottom-3 left-[0.6875rem] w-px bg-border", reveal === "play" && "animate-grow-y")}
@@ -177,13 +201,19 @@ export function CaseStudy({ result }: { result: LabResult }) {
               <li
                 key={s.title}
                 className={cn("relative", reveal === "armed" && "opacity-0", reveal === "play" && "animate-step-in")}
-                style={reveal === "play" ? { animationDelay: `${150 + i * 140}ms` } : undefined}
+                style={reveal === "play" ? { animationDelay: `${150 + i * 220}ms` } : undefined}
               >
                 <a
                   href={s.href}
                   className="group grid grid-cols-[1.5rem_minmax(0,1fr)] gap-3 rounded-lg p-1.5 transition-colors hover:bg-muted/60 focus-visible:bg-muted/60"
                 >
-                  <span className="relative grid size-6 place-items-center rounded-full border border-primary/50 bg-background font-mono text-[11px] text-primary">
+                  <span
+                    className={cn(
+                      "relative grid size-6 place-items-center rounded-full border border-primary/50 bg-background font-mono text-[11px] text-primary",
+                      reveal === "play" && "animate-step-activate",
+                    )}
+                    style={reveal === "play" ? { animationDelay: `${250 + i * 220}ms` } : undefined}
+                  >
                     {version > 0 ? (
                       <span
                         key={version}

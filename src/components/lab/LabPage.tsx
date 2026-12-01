@@ -87,7 +87,7 @@ export function LabPage() {
                 <span className={cn("size-2 rounded-full transition-colors", running ? "bg-primary" : "bg-positive")} />
               </span>
               <span>
-                {running ? "Recalculating…" : `Live · ${recalcs} recalc${recalcs === 1 ? "" : "s"}`}
+                {running ? "Recalculating…" : `Synthetic · ${recalcs} recalc${recalcs === 1 ? "" : "s"}`}
                 {mounted && !running ? <span className="hidden xl:inline"> · {ms < 1 ? "< 1" : ms.toFixed(0)} ms</span> : null}
               </span>
             </span>

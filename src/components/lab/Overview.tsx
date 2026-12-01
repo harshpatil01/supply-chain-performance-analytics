@@ -27,23 +27,26 @@ export function Overview({ result, trace }: { result: LabResult; trace: readonly
   return (
     <section id="overview" aria-labelledby="overview-title" className="relative overflow-hidden border-b border-border bg-hero">
       <div className="absolute inset-0 bg-grid opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
-      <div className="relative mx-auto max-w-7xl px-4 pt-12 pb-10 sm:px-6 lg:px-8 lg:pt-16">
+      <div className="relative mx-auto max-w-7xl px-4 pt-8 pb-10 sm:px-6 sm:pt-12 lg:px-8 lg:pt-14">
         <p className="animate-fade-up font-mono text-xs tracking-[0.18em] text-muted-foreground uppercase">{CONTEXT_LABEL}</p>
-        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="mt-5 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div className="min-w-0">
-            <h1 id="overview-title" style={delay(80)} className="animate-fade-up font-display text-5xl leading-[1.02] text-foreground sm:text-6xl">
+            <h1 id="overview-title" style={delay(80)} className="animate-fade-up font-display text-[2.75rem] leading-[1.02] text-foreground sm:text-6xl">
               Delivery Performance <em className="text-primary">Analytics Lab</em>
             </h1>
-            <p style={delay(160)} className="mt-5 max-w-xl animate-fade-up text-base leading-relaxed text-muted-foreground">
+            <p style={delay(160)} className="mt-4 max-w-xl text-[0.95rem] sm:text-base animate-fade-up leading-relaxed text-muted-foreground">
               Coursework Question 3, rebuilt: which of nine order, supplier and operations factors relate to delivery
               performance, and does the regression that says so survive a multicollinearity check? Walk through
               correlation, VIF screening, multiple regression and a refit without a high-VIF predictor, on a fresh
               synthetic 400-order dataset.
             </p>
+            <div style={delay(200)} className="mt-6 max-w-xl animate-fade-up">
+              <HeroTrace values={trace} noise={result.settings.noise} />
+            </div>
             <a
               href="#case-study"
               style={delay(220)}
-              className="mt-4 inline-flex animate-fade-up items-center gap-1.5 rounded text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:underline"
+              className="mt-5 inline-flex animate-fade-up items-center gap-1.5 rounded text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:underline"
             >
               Read the 30-second case study <span aria-hidden>↓</span>
             </a>
@@ -85,7 +88,6 @@ export function Overview({ result, trace }: { result: LabResult; trace: readonly
                 </dd>
               </div>
             </dl>
-            <HeroTrace values={trace} noise={result.settings.noise} />
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Kpi entrance delay={400} label="R²" value={ols?.rSquared ?? null} format={(v) => v.toFixed(3)} />
               <Kpi entrance delay={480} label="Adjusted R²" value={ols?.adjustedRSquared ?? null} format={(v) => v.toFixed(3)} accent="positive" />
