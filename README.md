@@ -1,29 +1,110 @@
-# Welcome to your Lovable project
+# Delivery Performance Analytics Lab
 
-This project was built with [Lovable](https://lovable.dev).
+**An interactive, recruiter-friendly demo of multivariate data analysis: correlation, OLS multiple regression and multicollinearity (VIF) checks on a deterministic synthetic delivery-performance dataset.**
 
-## Build with Lovable
+> University Project (SRH Hamburg), collaborative coursework, 2024; independently rebuilt as an interactive demo in 2026.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Problem and context
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+Operations teams often ask *which supplier and order factors drive on-time, in-full delivery?* Answering it well needs more than one chart: you look at simple associations, fit a model that holds other factors constant, check whether overlapping predictors make that model unstable, and explain the result in plain language. This lab walks through those steps on data you can reshape with a few controls, so a reviewer can see the reasoning in about 30 seconds.
 
-## Development
+This is a **learning prototype**, not an analytical tool used in a business. It represents **no real company, supplier or ERP system**.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Attribution
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+- The original *Business Intelligence and Big Data* coursework (SRH Hamburg, Semester 2, 2024) was **collaborative work by Rogy Jacob, Harsh Patil, Mohammad Alkhasawneh and Shivam Singh**. This rebuild revisits only one of its topics: examining delivery-performance drivers with correlation, multicollinearity/VIF and regression.
+- The 2026 interactive implementation is an **independent rebuild by Harsh Patil, made with AI assistance (Lovable)**.
+- **No exam dataset, source spreadsheet, original numeric result, regression equation, slide layout, screenshot or chart is included or reproduced.** All data is freshly generated, and every displayed number is recomputed from it.
+
+## Features
+
+- **30-second executive overview** with count-up KPIs (R², adjusted R², observations, highest VIF) and a live one-line read-out.
+- **Control panel:** noise level, predictor correlation strength, number of observations, predictor selection, diagnostics stress tests (exact duplicate predictor, constant predictor), reset and CSV download.
+- **Pearson correlation** of each selected predictor with delivery performance, plus an interactive scatterplot with a least-squares line for any predictor.
+- **OLS multiple regression:** coefficients, intercept, standard errors, t, two-sided p-values, 95% confidence intervals, standardized β, R², adjusted R², F-test, sample size, residual summary, and the known generating slope for comparison.
+- **Multicollinearity diagnostics:** predictor correlation heatmap and VIF by predictor, with 5 and 10 shown as screening guides, not pass/fail rules.
+- **Baseline vs reduced model:** remove one predictor and see how R², adjusted R², residual SE, VIFs and the remaining coefficients move.
+- **Helpful failures** instead of broken numbers for no predictors, too few observations, zero-variance predictors, a constant outcome and singular matrices.
+- **Plain-language interpretation panel** (screen-reader friendly, polite live region) generated from the current results.
+- **Restrained motion:** count-up numbers, easing bars, chart transitions and an “Analysis running…” trace shown only while a deferred recomputation is pending. All motion respects `prefers-reduced-motion`. No fake live data, clocks or tickers.
+- Keyboard accessible (sliders, checkboxes, radios, selects, skip link) and responsive down to phone widths.
+
+## Methods and formulas
+
+| Method | Formula / approach |
+| --- | --- |
+| Pearson correlation | r = Σ(x − x̄)(y − ȳ) / √(Σ(x − x̄)² Σ(y − ȳ)²) |
+| OLS regression | ŷ = b₀ + Σ bⱼxⱼ, fitted on standardized predictors: b = D⁻¹R⁻¹(Zᵀy)/(n − 1), b₀ = ȳ − Σ bⱼx̄ⱼ |
+| R² / adjusted R² | R² = 1 − SSE/SST; adj. R² = 1 − (1 − R²)(n − 1)/(n − k − 1) |
+| Standard errors | Cov(b) = σ̂² D⁻¹R⁻¹D⁻¹/(n − 1), σ̂² = SSE/(n − k − 1); classical homoskedastic errors |
+| p-values / CIs | Two-sided Student t with n − k − 1 df; overall F-test with (k, n − k − 1) df; 95% CI = b ± t₀.₉₇₅·SE |
+| Standardized β | βⱼ = bⱼ · sd(xⱼ) / sd(y) |
+| VIF | VIFⱼ = 1/(1 − R²ⱼ) = (R⁻¹)ⱼⱼ, the diagonal of the inverse predictor correlation matrix |
+| Singularity | Gauss–Jordan inversion with partial pivoting; pivot < 1e-10 or VIF > 1e8 is reported as singular, with perfectly correlated pairs named |
+
+The t and F distributions use the regularized incomplete beta function (Lentz continued fraction) and a Lanczos log-gamma. Inferential results apply **only to the generated synthetic observations**.
+
+## Data generation (synthetic)
+
+- 400 rows, generated deterministically from fixed seed `20260412` with a Mulberry32 PRNG and Box–Muller normal draws. The same settings always give the same rows.
+- Nine predictors: order volume, order frequency, supplier capacity, geographic distance, supplier performance rating, inventory availability, production efficiency, disruption level, communication effectiveness. Outcome: delivery performance (0–100 score). Definitions and units are shown in the app.
+- Three shared latent factors (order scale, operational reliability, geography). Standardized predictor = a·factor + √(1 − a²)·own draw, where a = correlation strength × loading.
+- Delivery score = 70 + Σ (generating effect × standardized predictor) + noise (SD = 4 × noise level), clipped to 0–100.
+- **Limitations:** relationships are linear and additive by construction; clipping adds slight non-linearity at extremes; rows are independent with no time or supplier grouping; generating effects are illustrative choices, not real-world estimates.
+
+## Stack
+
+TanStack Start (React 19, TanStack Router, Vite), TypeScript (strict), Tailwind CSS v4, shadcn/ui on Radix primitives, Recharts, Vitest. All statistics are implemented in plain TypeScript with no statistics library.
+
+## Run locally
+
+```bash
+bun install
+bun run dev        # http://localhost:8080
+bun run test       # unit tests (Vitest)
 ```
 
-## Built with
+## Project structure
 
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+```text
+src/
+  lib/analysis/
+    rng.ts            seeded PRNG + normal draws
+    dataset.ts        synthetic data definitions, generator, CSV export
+    distributions.ts  t and F distributions (incomplete beta)
+    stats.ts          Pearson, matrix inversion, OLS, VIF, edge-case handling
+    lab.ts            one deterministic recomputation + plain-language interpretation
+  components/lab/     overview, control panel, charts, tables, sections
+  hooks/              count-up and reduced-motion hooks
+  routes/index.tsx    the single page
+  test/               unit tests
+```
+
+## Testing (verified)
+
+`bunx vitest run` on 1 December 2026: **4 test files, 27 tests, all passing.**
+
+- `distributions.test.ts`: t two-sided p-values, t quantiles and F upper-tail p-values match SciPy 1.18 reference values.
+- `stats.test.ts`: OLS coefficients, standard errors, t, p, R², adjusted R², F, confidence interval, residual quartiles, Pearson r and VIF match NumPy/SciPy references; no-predictor, too-few-rows, zero-variance, singular-duplicate and constant-outcome cases return explained failures.
+- `lab.test.ts`: 400 rows × 9 predictors; identical output for identical settings; values within stated ranges; more noise lowers R²; stronger correlation raises max VIF (< 1.5 at 0, > 10 at 0.98); removing a predictor never raises R²; generating-slope signs recovered at low noise; stress tests produce the expected failures.
+- `app-routing.test.tsx`: the home page route resolves.
+
+The interface was also checked in headless Chromium: keyboard slider changes recompute the interpretation, stress tests show singular and zero-variance messages, deselecting all predictors shows the no-predictors message, the CSV download contains a header plus 400 rows, and the page has no horizontal scroll at 390 px width.
+
+## Limitations and future improvements
+
+- Classical OLS standard errors only; robust (HC3) errors, residual-vs-fitted plots and Q–Q plots would extend the diagnostics.
+- Add ridge regression or principal-component regression as alternative responses to multicollinearity.
+- Allow uploading a user's own CSV, with clear validation.
+- Bootstrap intervals to show coefficient instability under high correlation.
+
+## What I learned
+
+- Correlation, coefficients and VIF answer different questions; a predictor can correlate positively with the outcome yet carry a negative coefficient once overlapping predictors are held constant.
+- High VIF inflates uncertainty rather than biasing estimates, and VIF thresholds are prompts for judgement, not rules.
+- Dropping a predictor trades collinearity against fit and can shift the remaining coefficients (omitted-variable effects), so “best model” depends on the question.
+- Implementing the statistics from scratch, then testing them against an independent reference, makes the edge cases (singular matrices, zero variance, too few rows) concrete.
+
+## License
+
+[MIT](./LICENSE) © 2026 Harsh Patil

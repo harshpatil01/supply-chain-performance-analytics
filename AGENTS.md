@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All statistics live as pure, deterministic TypeScript in `src/lib/analysis/`; UI code never computes statistics itself. Why: one tested source of truth for every displayed number.
+- Data comes only from the seeded generator in `dataset.ts`; never use `Math.random`, real datasets or coursework material. Why: results must be reproducible and contain no exam data.
+- Any new inferential statistic (p-value, interval) needs a test against an independent reference (SciPy/NumPy values) in `src/test/`. Why: never show unsupported p-values.
+- Fit failures are returned as typed `FitFailure` objects with a user-facing message, not thrown. Why: edge cases must render helpful notices.
+- Motion: CSS transitions, `useCountUp` and Recharts animations only, all disabled under `prefers-reduced-motion`; the running trace shows only while `useDeferredValue` is stale. Why: honest, accessible motion.
+- One dark theme defined in `src/styles.css` tokens (`--positive`, `--negative`, `--caution` for chart semantics). Why: consistent colour meaning across charts.
+- Wrap scrollable tables in `relative overflow-x-auto`. Why: `sr-only` text is absolutely positioned and otherwise escapes the scroll container, causing page-wide horizontal scroll.
