@@ -18,18 +18,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PREDICTORS, type PredictorKey } from "@/lib/analysis/dataset";
 import { strengthWord, type LabResult } from "@/lib/analysis/lab";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useState } from "react";
 import { Notice, Panel, PanelTitle, Section } from "./primitives";
 import { num, shortLabel } from "./format";
+import { TOOLTIP_WRAPPER, tooltipContent } from "./ChartTooltip";
 
+const BAR_CHART_H = 288;
+const BAR_TIP_H = 92;
 const AXIS = { fill: "var(--muted-foreground)", fontSize: 11 };
-const TOOLTIP_STYLE = {
-  background: "var(--popover)",
-  border: "1px solid var(--border)",
-  borderRadius: 8,
-  color: "var(--popover-foreground)",
-  fontSize: 12,
-};
-
 export function CorrelationSection({
   result,
   onScatterChange,
@@ -38,6 +34,8 @@ export function CorrelationSection({
   onScatterChange: (key: PredictorKey) => void;
 }) {
   const reduced = useReducedMotion();
+  // Bar tooltip sits in the rows above or below the hovered bar so it never covers that bar or its label.
+  const [barTipY, setBarTipY] = useState<number | null>(null);
   const anim = { isAnimationActive: !reduced, animationDuration: 500 };
   const bars = result.outcomeCorrelations
     .map((c) => ({ name: shortLabel(c.key, c.label), full: c.label, r: c.r ?? 0, defined: c.r !== null }))
@@ -67,16 +65,28 @@ export function CorrelationSection({
           ) : (
             <div className="h-72" role="img" aria-label={`Bar chart of Pearson correlations: ${bars.map((b) => `${b.full} ${b.defined ? num(b.r) : "undefined"}`).join(", ")}.`}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={bars} layout="vertical" margin={{ top: 4, right: 40, bottom: 4, left: 8 }}>
+                <BarChart
+                  data={bars}
+                  layout="vertical"
+                  margin={{ top: 4, right: 40, bottom: 4, left: 8 }}
+                  onMouseMove={(st) => setBarTipY(st.activeCoordinate?.y ?? null)}
+                  onMouseLeave={() => setBarTipY(null)}
+                >
                   <CartesianGrid horizontal={false} stroke="var(--grid-line)" />
                   <XAxis type="number" domain={[-1, 1]} ticks={[-1, -0.5, 0, 0.5, 1]} tick={AXIS} axisLine={false} tickLine={false} />
                   <YAxis type="category" dataKey="name" width={92} tick={AXIS} axisLine={false} tickLine={false} />
                   <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeOpacity={0.5} />
                   <Tooltip
-                    cursor={{ fill: "var(--muted)", opacity: 0.4 }}
-                    contentStyle={TOOLTIP_STYLE}
-                    formatter={(v: number) => [num(v, 3), "r"]}
-                    labelFormatter={(_, p) => p[0]?.payload?.full ?? ""}
+                    cursor={{ fill: "var(--muted)", opacity: 0.5 }}
+                    offset={18}
+                    {...(barTipY !== null ? { position: { x: 104, y: barTipY < BAR_CHART_H / 2 ? barTipY + 16 : barTipY - 16 - BAR_TIP_H } } : {})}
+                    wrapperStyle={TOOLTIP_WRAPPER}
+                    isAnimationActive={!reduced}
+                    content={tooltipContent<(typeof bars)[number]>((b) => ({
+                      title: b.full,
+                      rows: [{ label: "Pearson r", value: b.defined ? num(b.r, 3) : "undefined", swatch: b.r >= 0 ? "var(--positive)" : "var(--negative)" }],
+                      note: b.defined ? `${strengthWord(b.r)} ${b.r >= 0 ? "positive" : "negative"} association` : "Constant predictor: r is undefined",
+                    }))}
                   />
                   <Bar dataKey="r" radius={[3, 3, 3, 3]} barSize={14} {...anim}>
                     {bars.map((b) => (
@@ -144,9 +154,17 @@ export function CorrelationSection({
                   label={{ value: "Delivery perf.", angle: -90, position: "insideLeft", offset: 12, fill: "var(--muted-foreground)", fontSize: 11 }}
                 />
                 <Tooltip
-                  cursor={{ stroke: "var(--border)" }}
-                  contentStyle={TOOLTIP_STYLE}
-                  formatter={(v: number, name: string) => [num(v, 2), name === "x" ? sc.label : "Delivery performance"]}
+                  cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3", strokeOpacity: 0.6 }}
+                  offset={18}
+                  wrapperStyle={TOOLTIP_WRAPPER}
+                  isAnimationActive={!reduced}
+                  content={tooltipContent<{ x: number; y: number }>((p) => ({
+                    title: "Synthetic order",
+                    rows: [
+                      { label: `${sc.label} (${sc.unit})`, value: num(p.x, 2), swatch: "var(--chart-1)" },
+                      { label: "Delivery performance", value: num(p.y, 2) },
+                    ],
+                  }))}
                 />
                 <ZAxis range={[22, 22]} />
                 <Scatter data={sc.points} fill="var(--chart-1)" fillOpacity={0.55} shape="circle" {...anim} />
