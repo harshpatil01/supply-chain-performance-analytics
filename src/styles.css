@@ -196,6 +196,92 @@
   animation: fade-up 0.5s ease-out both;
 }
 
+/* One-shot motion: entrance, path steps and recalculation highlights. Nothing loops. */
+@keyframes line-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@utility animate-line-draw {
+  stroke-dasharray: 1;
+  animation: line-draw 1.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@utility animate-step-in {
+  animation: step-in 0.45s ease-out both;
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@utility animate-grow-y {
+  transform-origin: top;
+  animation: grow-y 1.4s ease-out both;
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@utility animate-sweep {
+  animation: sweep 0.8s ease-out both;
+}
+
+@keyframes value-flash {
+  0% {
+    color: var(--primary);
+    background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@utility animate-value-flash {
+  animation: value-flash 0.9s ease-out both;
+}
+
+@keyframes ping-once {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@utility animate-ping-once {
+  animation: ping-once 0.8s ease-out both;
+}
+
 /* Respect reduced-motion everywhere: transitions and animations collapse to an instant change. */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -206,6 +292,7 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }

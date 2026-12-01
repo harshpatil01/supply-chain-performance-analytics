@@ -1,9 +1,12 @@
+import { Fragment } from "react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { PREDICTORS } from "@/lib/analysis/dataset";
 import type { LabResult } from "@/lib/analysis/lab";
+import type { OlsSuccess } from "@/lib/analysis/stats";
 import { cn } from "@/lib/utils";
 import { FailureNotice } from "./FailureNotice";
 import { Kpi, Notice, Panel, PanelTitle, Section } from "./primitives";
-import { coef, num, pValue } from "./format";
+import { coef, num, pValue, shortLabel } from "./format";
 
 export function RegressionSection({ result }: { result: LabResult }) {
   const ols = result.ols;
@@ -33,7 +36,9 @@ export function RegressionSection({ result }: { result: LabResult }) {
             <Kpi label={`F(${ols.k}, ${ols.dfResidual})`} value={ols.fStatistic} format={(v) => v.toFixed(1)} accent="caution" hint={`Overall p ${pValue(ols.fPValue)}`} />
           </div>
 
-          <Panel>
+          <FittedEquation ols={ols} />
+
+          <Panel live>
             <PanelTitle hint="Standardized coefficients (β) put predictors on a common scale: outcome SDs per one predictor SD. Whiskers show the 95% confidence interval.">
               Coefficient plot
             </PanelTitle>
@@ -190,5 +195,38 @@ function CoefficientPlot({ result }: { result: LabResult }) {
         <span />
       </li>
     </ul>
+  );
+}
+
+/** The current fitted equation in raw units, plus one worked reading of its largest standardized term. */
+function FittedEquation({ ols }: { ols: OlsSuccess }) {
+  const largest = ols.coefficients.reduce((a, b) => (Math.abs(b.standardized) > Math.abs(a.standardized) ? b : a));
+  const unit = PREDICTORS.find((p) => p.key === largest.key)?.unit;
+  return (
+    <Panel live id="regression-equation" className="scroll-mt-24">
+      <PanelTitle hint="Recomputed from the current synthetic fit, in raw units. It is not the coursework's equation and changes with every input.">
+        Fitted regression equation
+      </PanelTitle>
+      <p className="font-mono text-sm leading-7 text-foreground">
+        <span className="text-muted-foreground">Predicted delivery score</span> = {coef(ols.intercept.estimate)}
+        {ols.coefficients.map((c) => (
+          <Fragment key={c.key}>
+            {" "}
+            <span className="whitespace-nowrap">
+            {c.estimate < 0 ? "−" : "+"}{" "}
+            <span className={c.estimate < 0 ? "text-negative" : "text-positive"}>{coef(Math.abs(c.estimate))}</span> ×{" "}
+            {shortLabel(c.key, c.label)}
+            </span>
+          </Fragment>
+        ))}
+      </p>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+        <strong className="font-medium text-foreground">How to read it:</strong> holding the other selected predictors fixed, a
+        one-unit increase in {largest.label.toLowerCase()}
+        {unit ? ` (${unit})` : ""} changes the predicted score by {num(largest.estimate, 3)} points
+        {largest.ciLow <= 0 && largest.ciHigh >= 0 ? ", although its 95% interval includes zero" : ` (p ${pValue(largest.pValue)})`}.
+        The intercept is the score when every predictor is 0, an extrapolation outside the data.
+      </p>
+    </Panel>
   );
 }

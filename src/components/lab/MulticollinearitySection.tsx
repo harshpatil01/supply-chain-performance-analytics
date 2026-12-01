@@ -21,7 +21,7 @@ export function MulticollinearitySection({ result }: { result: LabResult }) {
       }
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <Panel>
+        <Panel live>
           <PanelTitle hint="Pearson r between each pair of selected predictors. Darker = stronger. Use the correlation slider to see the blocks of related predictors emerge.">
             Predictor correlation matrix
           </PanelTitle>
@@ -71,7 +71,7 @@ export function MulticollinearitySection({ result }: { result: LabResult }) {
           )}
         </Panel>
 
-        <Panel>
+        <Panel live>
           <PanelTitle hint="VIF = 1 means no overlap with other predictors. Values above 5 or 10 are common prompts for a closer look.">
             VIF by predictor
           </PanelTitle>

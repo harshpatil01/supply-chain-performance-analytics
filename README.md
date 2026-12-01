@@ -4,6 +4,19 @@
 
 > University Project (SRH Hamburg), collaborative coursework, 2024; independently rebuilt as an interactive demo in 2026.
 
+## Coursework question (scope)
+
+The original coursework's **Question 3** asked students to use the course's *Delivery Performance Dataset* to:
+
+1. Perform multivariate descriptive statistics.
+2. Produce scatter plots and Pearson correlations between delivery performance and nine independent variables (Order Volume, Order Frequency, Supplier Capacity, Geographical Distance, Supplier Own Performance Metrics, Inventory Levels, Production Efficiency, Supply Chain Disruptions, Communication Effectiveness), and interpret each relationship.
+3. Check predictor multicollinearity using a correlation matrix and VIF.
+4. Fit a regression and assess R², adjusted R² and significance.
+5. Consider removing high-correlation / high-VIF predictors, refit, and compare fit and significance.
+6. Interpret the regression equation.
+
+This rebuild walks through the same six steps on **fresh synthetic data** with nine matching predictors (for example, "Supplier Own Performance Metrics" becomes a 1–5 supplier performance rating, "Supply Chain Disruptions" a 0–10 disruption index). The course dataset and every original numeric result, correlation, VIF, regression equation, slide visual and chart are **not** used or reproduced.
+
 ## Problem and context
 
 Operations teams often ask *which supplier and order factors drive on-time, in-full delivery?* Answering it well needs more than one chart: you look at simple associations, fit a model that holds other factors constant, check whether overlapping predictors make that model unstable, and explain the result in plain language. This lab walks through those steps on data you can reshape with a few controls, so a reviewer can see the reasoning in about 30 seconds.
@@ -18,15 +31,16 @@ This is a **learning prototype**, not an analytical tool used in a business. It 
 
 ## Features
 
-- **30-second executive overview** with count-up KPIs (R², adjusted R², observations, highest VIF) and a live one-line read-out.
+- **30-second executive overview** with count-up KPIs (R², adjusted R², observations, highest VIF), a line of the first 64 generated delivery scores that draws in on load and morphs when inputs change, and a live one-line read-out.
+- **Case study strip: coursework question → analysis → model comparison.** What Question 3 asked (course scope, 2024), the six-step analysis path with a live value per step (this synthetic rebuild, 2026), and what a visitor can change. Course scope and rebuild boundaries are stated side by side.
 - **Control panel:** noise level, predictor correlation strength, number of observations, predictor selection, diagnostics stress tests (exact duplicate predictor, constant predictor), reset and CSV download.
 - **Pearson correlation** of each selected predictor with delivery performance, plus an interactive scatterplot with a least-squares line for any predictor.
-- **OLS multiple regression:** coefficients, intercept, standard errors, t, two-sided p-values, 95% confidence intervals, standardized β, R², adjusted R², F-test, sample size, residual summary, and the known generating slope for comparison.
+- **OLS multiple regression:** the fitted equation in raw units with a worked reading of its largest term, coefficients, intercept, standard errors, t, two-sided p-values, 95% confidence intervals, standardized β, R², adjusted R², F-test, sample size, residual summary, and the known generating slope for comparison.
 - **Multicollinearity diagnostics:** predictor correlation heatmap and VIF by predictor, with 5 and 10 shown as screening guides, not pass/fail rules.
 - **Baseline vs reduced model:** remove one predictor and see how R², adjusted R², residual SE, VIFs and the remaining coefficients move.
 - **Helpful failures** instead of broken numbers for no predictors, too few observations, zero-variance predictors, a constant outcome and singular matrices.
 - **Plain-language interpretation panel** (screen-reader friendly, polite live region) generated from the current results.
-- **Restrained motion:** count-up numbers, easing bars, chart transitions and an “Analysis running…” trace shown only while a deferred recomputation is pending. All motion respects `prefers-reduced-motion`. No fake live data, clocks or tickers.
+- **Restrained motion:** a staggered entrance for the overview, analysis-path steps that appear in sequence once when scrolled into view, count-up numbers, easing bars and chart transitions, a one-shot highlight across each chart panel and path step after every real recomputation, and a header counter of recalculations with the measured compute time. An “Analysis running…” trace shows only while a deferred recomputation is pending. Nothing loops or autoplays; all motion is removed under `prefers-reduced-motion`. No fake live data, clocks or tickers.
 - Keyboard accessible (sliders, checkboxes, radios, selects, skip link) and responsive down to phone widths.
 
 ## Methods and formulas
@@ -82,7 +96,7 @@ src/
 
 ## Testing (verified)
 
-`bunx vitest run` on 1 December 2026: **4 test files, 27 tests, all passing.**
+`bunx vitest run` on 1 December 2026: **4 test files, 28 tests, all passing.**
 
 - `distributions.test.ts`: t two-sided p-values, t quantiles and F upper-tail p-values match SciPy 1.18 reference values.
 - `stats.test.ts`: OLS coefficients, standard errors, t, p, R², adjusted R², F, confidence interval, residual quartiles, Pearson r and VIF match NumPy/SciPy references; no-predictor, too-few-rows, zero-variance, singular-duplicate and constant-outcome cases return explained failures.

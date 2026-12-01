@@ -2,6 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { AlertTriangle, Info } from "lucide-react";
 import { useCountUp } from "@/hooks/use-count-up";
 import { cn } from "@/lib/utils";
+import { useRecalcVersion } from "./recalc";
 
 export function Section({
   id,
@@ -30,9 +31,24 @@ export function Section({
   );
 }
 
-export function Panel({ className, children, ...rest }: { className?: string; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
+/**
+ * A card. `live` panels show a one-shot light sweep along their top edge after each real
+ * recalculation, so a reader sees which charts just redrew.
+ */
+export function Panel({
+  className,
+  children,
+  live,
+  ...rest
+}: { className?: string; children: ReactNode; live?: boolean } & HTMLAttributes<HTMLDivElement>) {
+  const version = useRecalcVersion();
   return (
-    <div className={cn("rounded-xl border border-border bg-card p-5 shadow-panel", className)} {...rest}>
+    <div className={cn("rounded-xl border border-border bg-card p-5 shadow-panel", live && "relative", className)} {...rest}>
+      {live && version > 0 ? (
+        <span aria-hidden className="pointer-events-none absolute inset-x-3 top-0 h-px overflow-hidden">
+          <span key={version} className="absolute inset-0 animate-sweep bg-linear-to-r from-transparent via-primary to-transparent" />
+        </span>
+      ) : null}
       {children}
     </div>
   );
@@ -66,8 +82,19 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "warning";
 }
 
 /** A number that counts from its previous value to the new one. Screen readers get the final value. */
-export function CountUp({ value, format }: { value: number | null; format: (v: number) => string }) {
-  const animated = useCountUp(value ?? 0);
+export function CountUp({
+  value,
+  format,
+  from,
+  duration,
+}: {
+  value: number | null;
+  format: (v: number) => string;
+  /** Start value for a first-render entrance count (e.g. 0). Omit to start at the value. */
+  from?: number;
+  duration?: number;
+}) {
+  const animated = useCountUp(value ?? 0, duration, from);
   if (value === null || !Number.isFinite(value)) return <span>—</span>;
   return (
     <>
@@ -83,15 +110,23 @@ export function Kpi({
   format,
   hint,
   accent,
+  entrance,
+  delay = 0,
 }: {
   label: string;
   value: number | null;
   format: (v: number) => string;
   hint?: string;
   accent?: "primary" | "positive" | "caution";
+  /** Fade the card in after `delay` ms and count the number up from 0 on first render. */
+  entrance?: boolean;
+  delay?: number;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-background/40 p-4">
+    <div
+      className={cn("rounded-lg border border-border bg-background/40 p-4", entrance && "animate-fade-up")}
+      style={entrance ? { animationDelay: `${delay}ms` } : undefined}
+    >
       <p className="text-xs text-muted-foreground">{label}</p>
       <p
         className={cn(
@@ -99,7 +134,7 @@ export function Kpi({
           accent === "positive" ? "text-positive" : accent === "caution" ? "text-caution" : "text-primary",
         )}
       >
-        <CountUp value={value} format={format} />
+        {entrance ? <CountUp value={value} format={format} from={0} duration={1200} /> : <CountUp value={value} format={format} />}
       </p>
       {hint ? <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{hint}</p> : null}
     </div>

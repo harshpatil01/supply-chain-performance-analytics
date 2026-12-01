@@ -11,8 +11,10 @@ export function AboutSection() {
             <h3 className="font-semibold text-foreground">Original coursework (2024)</h3>
             <p className="mt-1">
               The original Business Intelligence and Big Data coursework at SRH Hamburg was collaborative work by Rogy
-              Jacob, Harsh Patil, Mohammad Alkhasawneh and Shivam Singh. This demo revisits only one of its topics:
-              examining delivery-performance drivers with correlation, multicollinearity (VIF) and regression.
+              Jacob, Harsh Patil, Mohammad Alkhasawneh and Shivam Singh. This demo revisits only Question 3: multivariate
+              descriptive statistics, scatter plots and Pearson correlations between delivery performance and nine independent
+              variables, a correlation-matrix and VIF multicollinearity check, a regression assessed by R², adjusted R² and
+              significance, a refit after removing high-VIF predictors, and interpreting the regression equation.
             </p>
           </div>
           <div>

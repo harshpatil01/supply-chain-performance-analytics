@@ -20,7 +20,7 @@ function ModelCard({ title, subtitle, ols, vif, base }: { title: string; subtitl
       ]
     : [];
   return (
-    <Panel>
+    <Panel live>
       <p className="font-mono text-[11px] tracking-widest text-primary uppercase">{title}</p>
       <p className="mt-1 text-xs text-muted-foreground">{subtitle}</p>
       {!ols.ok ? (
@@ -92,7 +92,7 @@ export function ComparisonSection({ result, onDropChange }: { result: LabResult;
           </div>
 
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-            <Panel>
+            <Panel live>
               <PanelTitle hint="Bars show the reduced model; the thin marker shows each predictor's baseline VIF.">
                 VIF after removal
               </PanelTitle>

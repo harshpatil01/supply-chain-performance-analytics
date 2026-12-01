@@ -174,6 +174,15 @@ export function maxVif(vif: VifResult): { label: string; vif: number } | null {
   return vif.entries.reduce((a, b) => (b.vif > a.vif ? b : a));
 }
 
+/** The outcome correlation with the largest absolute r, or null when none is defined. */
+export function strongestCorrelation(correlations: readonly OutcomeCorrelation[]): (OutcomeCorrelation & { r: number }) | null {
+  let best: (OutcomeCorrelation & { r: number }) | null = null;
+  for (const c of correlations) {
+    if (c.r !== null && (best === null || Math.abs(c.r) > Math.abs(best.r))) best = { ...c, r: c.r };
+  }
+  return best;
+}
+
 /** Plain-language read-out of the current results. */
 export function interpret(res: LabResult): string[] {
   const out: string[] = [];

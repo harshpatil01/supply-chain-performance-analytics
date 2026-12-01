@@ -58,7 +58,7 @@ export function CorrelationSection({
       description="Pearson's r measures the strength and direction of a linear association between two variables, from −1 to +1. It ignores the other predictors and says nothing about cause."
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-2">
-        <Panel>
+        <Panel live>
           <PanelTitle hint="Selected predictors, sorted by r. Teal = positive, coral = negative.">
             r with delivery performance
           </PanelTitle>
@@ -93,7 +93,7 @@ export function CorrelationSection({
           ) : null}
         </Panel>
 
-        <Panel>
+        <Panel live>
           <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
             <div className="min-w-0">
               <h3 className="text-sm font-semibold text-foreground">Scatterplot</h3>

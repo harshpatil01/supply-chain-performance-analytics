@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { N_ROWS, PREDICTORS, datasetToCsv, generateDataset } from "@/lib/analysis/dataset";
-import { DEFAULT_SETTINGS, computeLab, maxVif } from "@/lib/analysis/lab";
+import { DEFAULT_SETTINGS, computeLab, maxVif, strongestCorrelation } from "@/lib/analysis/lab";
 
 describe("synthetic dataset", () => {
   it("has 400 rows and nine predictors plus the outcome", () => {
@@ -79,5 +79,17 @@ describe("controls move results in the expected direction", () => {
     const tiny = computeLab({ ...DEFAULT_SETTINGS, sampleSize: 8 });
     if (!tiny.ols.ok) expect(tiny.ols.kind).toBe("too-few-observations");
     else throw new Error("expected too few observations");
+  });
+});
+
+describe("strongestCorrelation", () => {
+  it("picks the largest absolute r, whatever its sign, and skips undefined values", () => {
+    const best = strongestCorrelation([
+      { key: "a", label: "A", r: 0.4 },
+      { key: "b", label: "B", r: -0.7 },
+      { key: "c", label: "C", r: null },
+    ]);
+    expect(best?.key).toBe("b");
+    expect(strongestCorrelation([{ key: "c", label: "C", r: null }])).toBeNull();
   });
 });
