@@ -4,18 +4,19 @@ import { useReducedMotion } from "./use-reduced-motion";
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
 /**
- * Animates a number from its previous value to `target` when the input changes.
- * Starts at `from` (default: the target, so server and client render the same value),
- * and jumps straight to the target when reduced motion is requested.
+ * Animates a number from its previous value to `target` when the input changes. Always starts at
+ * the target, so server and client render the real value, and jumps straight to the target when
+ * reduced motion is requested.
  */
-export function useCountUp(target: number, duration = 550, from?: number): number {
+export function useCountUp(target: number, duration = 550): number {
   const reduced = useReducedMotion();
-  const start0 = from ?? target;
-  const [value, setValue] = useState(start0);
-  const current = useRef(start0);
+  const [value, setValue] = useState(target);
+  const current = useRef(target);
 
   useEffect(() => {
-    if (reduced || !Number.isFinite(target) || !Number.isFinite(current.current)) {
+    // Jump straight to the target when motion is off or the tab is hidden (rAF would stall mid-count).
+    const hidden = typeof document !== "undefined" && document.visibilityState === "hidden";
+    if (reduced || hidden || !Number.isFinite(target) || !Number.isFinite(current.current)) {
       current.current = target;
       setValue(target);
       return;

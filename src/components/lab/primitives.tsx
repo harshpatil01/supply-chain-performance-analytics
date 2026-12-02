@@ -106,20 +106,20 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "warning";
   );
 }
 
-/** A number that counts from its previous value to the new one. Screen readers get the final value. */
+/**
+ * A number that renders its real value first, then tweens from the previous real value to the new
+ * one after an input change. Screen readers get the final value.
+ */
 export function CountUp({
   value,
   format,
-  from,
   duration,
 }: {
   value: number | null;
   format: (v: number) => string;
-  /** Start value for a first-render entrance count (e.g. 0). Omit to start at the value. */
-  from?: number;
   duration?: number;
 }) {
-  const animated = useCountUp(value ?? 0, duration, from);
+  const animated = useCountUp(value ?? 0, duration);
   if (value === null || !Number.isFinite(value)) return <span>—</span>;
   return (
     <>
@@ -143,7 +143,10 @@ export function Kpi({
   format: (v: number) => string;
   hint?: string;
   accent?: "primary" | "positive" | "caution";
-  /** Fade the card in after `delay` ms and count the number up from 0 on first render. */
+  /**
+   * Fade the card in after `delay` ms. The number itself always starts at the real value (never
+   * counted up from 0), so the tile and any read-out text describe the same result from first paint.
+   */
   entrance?: boolean;
   delay?: number;
 }) {
@@ -159,7 +162,7 @@ export function Kpi({
           accent === "positive" ? "text-positive" : accent === "caution" ? "text-caution" : "text-primary",
         )}
       >
-        {entrance ? <CountUp value={value} format={format} from={0} duration={1200} /> : <CountUp value={value} format={format} />}
+        <CountUp value={value} format={format} />
       </p>
       {hint ? <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{hint}</p> : null}
     </div>

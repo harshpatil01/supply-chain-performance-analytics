@@ -135,3 +135,14 @@ describe("default dataset demonstrates multicollinearity", () => {
     expect(coefOf(low.ols, "productionEfficiency")!.pValue).toBeLessThan(ALPHA);
   });
 });
+
+describe("default view", () => {
+  it("uses the full 400-row dataset with all nine predictors", () => {
+    expect(DEFAULT_SETTINGS.sampleSize).toBe(N_ROWS);
+    const res = computeLab(DEFAULT_SETTINGS);
+    expect(res.n).toBe(400);
+    expect(res.columns).toHaveLength(9);
+    if (!res.ols.ok) throw new Error("fit failed");
+    expect(res.ols.n).toBe(400);
+  });
+});
