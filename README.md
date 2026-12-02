@@ -1,4 +1,4 @@
-# Delivery Performance Analytics Lab
+# Business Intelligence & Supply Chain Performance Analytics — interactive demo
 
 **An interactive, recruiter-friendly demo of multivariate data analysis: correlation, OLS multiple regression and multicollinearity (VIF) checks on a deterministic synthetic delivery-performance dataset.**
 
@@ -6,11 +6,15 @@
 
 Built by Harsh Patil · [LinkedIn](https://linkedin.com/in/harshpatil05) · [GitHub](https://github.com/harshpatil01)
 
+**Live demo:** https://supply-chain-performance-analytics.lovable.app · **Code:** https://github.com/harshpatil01/supply-chain-performance-analytics
+
+*Regression and multicollinearity (VIF) analysis of delivery performance · interactive rebuild of Question 3 of an SRH Hamburg BI coursework exam (2024).*
+
 ## Coursework scope and rebuild boundary
 
 The collaborative 2024 SRH Hamburg *Business Intelligence and Big Data* examination contained three questions. This README and the app's compact scope map summarize all three at a high level while keeping course datasets, answers and original visuals out of the rebuild:
 
-1. **Q1 — Sales and margin exploration:** combine five transaction tables and explore sales and sales margin across 2008–2010. **Coursework scope only; not rebuilt in this app.**
+1. **Q1 — Sales and margin exploration:** combine five transaction tables and explore sales and sales margin across 2008–2010; the original also included Qlik Sense and Excel dashboards for sales and margin analysis. **Coursework scope only; the analysis and dashboards are not rebuilt in this app.**
 2. **Q2 — Three-group comparison:** use descriptive statistics, normality checks and ANOVA to compare three groups and interpret the hypothesis test. **Coursework scope only; not rebuilt in this app.**
 3. **Q3 — Delivery-performance drivers:** use the course's *Delivery Performance Dataset* to:
    - perform multivariate descriptive statistics;

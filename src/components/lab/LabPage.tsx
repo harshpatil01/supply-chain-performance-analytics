@@ -85,7 +85,7 @@ export function LabPage() {
             <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-md bg-primary font-mono text-xs font-semibold text-primary-foreground">
               Δ
             </span>
-            <span className="text-[13px] font-semibold whitespace-nowrap sm:text-sm">Delivery Performance Analytics Lab</span>
+            <span className="text-[13px] font-semibold whitespace-nowrap sm:text-sm">Supply Chain Performance Analytics</span>
           </a>
           <div className="flex min-w-0 items-center gap-4">
             <span className="hidden items-center gap-2 font-mono text-[11px] whitespace-nowrap text-muted-foreground tabular md:inline-flex lg:hidden xl:inline-flex">

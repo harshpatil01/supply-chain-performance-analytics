@@ -32,13 +32,18 @@ export function Overview({ result, trace }: { result: LabResult; trace: readonly
         <p className="animate-fade-up font-mono text-xs tracking-[0.18em] text-muted-foreground uppercase">{CONTEXT_LABEL}</p>
         <div className="mt-5 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div className="min-w-0">
-            <h1 id="overview-title" style={delay(80)} className="animate-fade-up font-display text-[2.75rem] leading-[1.02] text-foreground sm:text-6xl">
-              Delivery Performance <em className="text-primary">Analytics Lab</em>
+            <h1 id="overview-title" style={delay(80)} className="animate-fade-up font-display text-[2.25rem] leading-[1.04] text-foreground sm:text-5xl xl:text-[3.5rem]">
+              <span className="block">Business Intelligence &amp;</span>{" "}
+              <em className="block text-primary">Supply Chain Performance Analytics</em>
             </h1>
-            <p style={delay(160)} className="mt-4 max-w-xl text-[0.95rem] sm:text-base animate-fade-up leading-relaxed text-muted-foreground">
-              Coursework Question 3 of 3, rebuilt: which of nine order, supplier and operations factors relate to delivery
-              performance, and does the regression survive a multicollinearity check? Two of the factors deliberately
-              overlap, so you can watch the VIF check and a refit change which effects look significant.
+            <p style={delay(120)} className="mt-4 max-w-xl animate-fade-up text-sm font-medium leading-relaxed text-foreground/85 sm:text-[0.95rem]">
+              Regression and multicollinearity (VIF) analysis of delivery performance · interactive rebuild of Question 3 of
+              an SRH Hamburg BI coursework exam (2024)
+            </p>
+            <p style={delay(160)} className="mt-3 max-w-xl text-[0.95rem] sm:text-base animate-fade-up leading-relaxed text-muted-foreground">
+              Which of nine order, supplier and operations factors relate to delivery performance, and does the regression
+              survive a multicollinearity check? Two of the factors deliberately overlap, so you can watch the VIF check and
+              a refit change which effects look significant.
             </p>
             <div style={delay(200)} className="mt-6 max-w-xl animate-fade-up">
               <HeroTrace values={trace} noise={result.settings.noise} />
