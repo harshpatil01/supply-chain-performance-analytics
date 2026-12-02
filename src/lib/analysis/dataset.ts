@@ -61,7 +61,7 @@ export const PREDICTORS: readonly PredictorDef[] = [
   },
   {
     key: "supplierRating", label: "Supplier performance rating", csv: "supplier_rating_1_5", unit: "1–5 scale",
-    definition: "Buyer's internal quarterly rating of the supplier (1 = poor, 5 = excellent).",
+    definition: "Buyer's internal quarterly rating of the supplier (1 = poor, 5 = excellent), largely built from the supplier's own production metrics.",
     mean: 3.6, sd: 0.45, min: 1, max: 5, decimals: 2, latent: "reliability", loading: 1, trueEffect: 2.4,
   },
   {
@@ -72,7 +72,7 @@ export const PREDICTORS: readonly PredictorDef[] = [
   {
     key: "productionEfficiency", label: "Production efficiency", csv: "production_efficiency_pct", unit: "% of planned output",
     definition: "Actual supplier output as a share of planned output for the period.",
-    mean: 79, sd: 7, min: 40, max: 100, decimals: 1, latent: "reliability", loading: 0.95, trueEffect: 1.7,
+    mean: 79, sd: 7, min: 40, max: 100, decimals: 1, latent: "reliability", loading: 0.95, trueEffect: 1.0,
   },
   {
     key: "disruptionLevel", label: "Disruption level", csv: "disruption_index_0_10", unit: "0–10 index",
@@ -106,11 +106,26 @@ export function getPredictor(key: PredictorKey): PredictorDef {
   return def;
 }
 
+/**
+ * Overlap between one realistic predictor pair: the buyer's supplier rating is largely built from the
+ * supplier's own production metrics, so the two measure much the same thing. "high" (the default)
+ * blends a share of the rating's own draw into production efficiency's own draw; "low" leaves them
+ * linked only through the shared reliability factor.
+ */
+export type OverlapLevel = "low" | "high";
+
+export const OVERLAP_PAIR = { a: "supplierRating", b: "productionEfficiency" } as const satisfies Record<string, PredictorKey>;
+
+/** Share of the rating's own draw blended into production efficiency's own draw. */
+export const OVERLAP_BLEND: Record<OverlapLevel, number> = { low: 0, high: 0.8 };
+
 export interface GenerationSettings {
   /** Multiplier on outcome noise SD (0.25 – 3). */
   noise: number;
   /** Shared-factor strength among predictors (0 – 0.98). */
   correlation: number;
+  /** Extra overlap between supplier rating and production efficiency. */
+  overlap: OverlapLevel;
 }
 
 export interface SyntheticRow extends Record<PredictorKey, number> {
@@ -151,7 +166,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 
 /**
  * Build the 400-row dataset. Predictor j (standardized) = a·L + sqrt(1 − a²)·e, where
- * a = correlation × loading, L is the shared latent factor and e is the predictor's own draw.
+ * a = correlation × loading, L is the shared latent factor and e is the predictor's own draw. With
+ * overlap "high", production efficiency's e = b·e_rating + sqrt(1 − b²)·e_own (b = OVERLAP_BLEND).
  * Values are scaled to realistic units, clipped to plausible ranges and rounded. The outcome is
  * baseline + Σ trueEffect × standardized observed predictor + noise, clipped to 0–100.
  */
@@ -159,13 +175,19 @@ export function generateDataset(settings: GenerationSettings, seed = DATASET_SEE
   const draws = baseDraws(seed);
   const corr = clamp(settings.correlation, 0, 0.98);
   const noiseSd = OUTCOME.noiseSdAtLevel1 * Math.max(0, settings.noise);
+  const blend = OVERLAP_BLEND[settings.overlap];
+  const ja = PREDICTORS.findIndex((p) => p.key === OVERLAP_PAIR.a);
+  const jb = PREDICTORS.findIndex((p) => p.key === OVERLAP_PAIR.b);
   const rows: SyntheticRow[] = [];
   for (let i = 0; i < N_ROWS; i++) {
     const row = { id: i + 1 } as SyntheticRow;
+    const own = draws.own[i]!;
     let signal = 0;
     PREDICTORS.forEach((p, j) => {
       const a = corr * p.loading;
-      const zStd = a * draws.latent[i]![p.latent] + Math.sqrt(1 - a * a) * draws.own[i]![j]!;
+      // Unit-variance blend keeps every predictor standardized before rescaling.
+      const e = j === jb ? blend * own[ja]! + Math.sqrt(1 - blend * blend) * own[j]! : own[j]!;
+      const zStd = a * draws.latent[i]![p.latent] + Math.sqrt(1 - a * a) * e;
       const value = round(clamp(p.mean + p.sd * zStd, p.min, p.max), p.decimals);
       row[p.key] = value;
       signal += p.trueEffect * ((value - p.mean) / p.sd);

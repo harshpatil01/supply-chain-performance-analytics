@@ -30,6 +30,7 @@ const COURSE_TASKS = [
 ];
 
 const TRY = [
+  ["Rating–efficiency overlap (low / high)", "see VIFs jump above 5 and a real effect lose its significance"],
   ["Noise and correlation sliders", "watch R², VIFs and every coefficient recompute"],
   ["Predictor checkboxes", "fit the model on any subset of the nine variables"],
   ["Predictor to remove", "refit without it and compare baseline vs reduced model"],
@@ -96,7 +97,7 @@ function buildSteps(result: LabResult) {
       title: "Screen",
       detail: "Predictor correlation matrix and VIF",
       href: "#multicollinearity",
-      metric: top ? `highest VIF ${num(top.vif)}` : result.vif.ok ? "needs 2+ predictors" : "singular / undefined",
+      metric: top ? `highest VIF ${num(top.vif)} · ${shortLabel(top.key, top.label)}` : result.vif.ok ? "needs 2+ predictors" : "singular / undefined",
     },
     {
       title: "Fit",
@@ -189,7 +190,7 @@ export function CaseStudy({ result }: { result: LabResult }) {
             </button>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Same questions, answered on fresh synthetic data. Each value below updates when you change an input.
+            Each value below updates when you change an input.
             {reduced ? <span id="replay-note"> Replay is off because your device asks for reduced motion; all steps are shown.</span> : null}
           </p>
           <ol key={run} ref={pathRef} className="relative mt-4 space-y-1">
@@ -263,23 +264,6 @@ export function CaseStudy({ result }: { result: LabResult }) {
         </div>
       </div>
 
-      <dl className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed md:grid-cols-2">
-        <div className="min-w-0">
-          <dt className="font-medium text-foreground">Course scope (2024)</dt>
-          <dd className="mt-0.5 text-muted-foreground">
-            Collaborative SRH Hamburg coursework by Rogy Jacob, Harsh Patil, Mohammad Alkhasawneh and Shivam Singh, analysing
-            the course&apos;s own Delivery Performance Dataset.
-          </dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="font-medium text-foreground">This rebuild (2026)</dt>
-          <dd className="mt-0.5 text-muted-foreground">
-            Independent, AI-assisted (Lovable) learning demo on fresh synthetic data. No course dataset, numeric results,
-            correlations, VIFs, regression equations, slides or charts are used. Not actual supplier or company performance,
-            and not for business use.
-          </dd>
-        </div>
-      </dl>
     </Section>
   );
 }

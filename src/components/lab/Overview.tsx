@@ -1,11 +1,11 @@
-import { Database, FlaskConical, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { maxVif, type LabResult } from "@/lib/analysis/lab";
 import { HeroTrace } from "./HeroTrace";
 import { Kpi } from "./primitives";
 import { num } from "./format";
 
 export const CONTEXT_LABEL =
-  "University Project (SRH Hamburg), collaborative coursework, 2024; independently rebuilt as an interactive demo in 2026.";
+  "University project (SRH Hamburg), collaborative coursework, 2024; independently rebuilt as an interactive demo in 2026 with AI assistance · synthetic data";
 
 const SKILLS = [
   "Multivariate analysis",
@@ -22,7 +22,8 @@ const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
 export function Overview({ result, trace }: { result: LabResult; trace: readonly number[] }) {
   const ols = result.ols.ok ? result.ols : null;
   const top = maxVif(result.vif);
-  const largest = ols?.coefficients.reduce((a, b) => (Math.abs(b.standardized) > Math.abs(a.standardized) ? b : a));
+  const cmp = result.comparison;
+  const reduced = cmp.reduced.ols.ok ? cmp.reduced.ols : null;
 
   return (
     <section id="overview" aria-labelledby="overview-title" className="relative overflow-hidden border-b border-border bg-hero">
@@ -36,9 +37,8 @@ export function Overview({ result, trace }: { result: LabResult; trace: readonly
             </h1>
             <p style={delay(160)} className="mt-4 max-w-xl text-[0.95rem] sm:text-base animate-fade-up leading-relaxed text-muted-foreground">
               Coursework Question 3 of 3, rebuilt: which of nine order, supplier and operations factors relate to delivery
-              performance, and does the regression that says so survive a multicollinearity check? Walk through
-              correlation, VIF screening, multiple regression and a refit without a high-VIF predictor, on a fresh
-              synthetic 400-order dataset.
+              performance, and does the regression survive a multicollinearity check? Two of the factors deliberately
+              overlap, so you can watch the VIF check and a refit change which effects look significant.
             </p>
             <div style={delay(200)} className="mt-6 max-w-xl animate-fade-up">
               <HeroTrace values={trace} noise={result.settings.noise} />
@@ -54,14 +54,6 @@ export function Overview({ result, trace }: { result: LabResult; trace: readonly
               <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                 <RefreshCw aria-hidden className="size-3.5" />
                 All results update from synthetic data when you change inputs
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 text-xs text-muted-foreground">
-                <Database aria-hidden className="size-3.5" />
-                Synthetic data · no real company, supplier or ERP
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 text-xs text-muted-foreground">
-                <FlaskConical aria-hidden className="size-3.5" />
-                Learning prototype, not a business tool
               </span>
             </div>
           </div>
@@ -80,8 +72,12 @@ export function Overview({ result, trace }: { result: LabResult; trace: readonly
               <div>
                 <dt className="font-mono text-[11px] tracking-widest text-primary uppercase">Current read-out</dt>
                 <dd className="text-foreground">
-                  {ols && largest
-                    ? `The model explains ${(ols.rSquared * 100).toFixed(1)}% of variance; largest standardized effect: ${largest.label.toLowerCase()} (β ${num(largest.standardized)}); highest VIF ${top ? num(top.vif) : "—"}.`
+                  {ols
+                    ? `The model explains ${(ols.rSquared * 100).toFixed(1)}% of variance. Highest VIF: ${top ? `${num(top.vif)} (${top.label.toLowerCase()})` : "—"}.${
+                        reduced && cmp.dropLabel
+                          ? ` Refit without ${cmp.dropLabel.toLowerCase()}: R² ${ols.rSquared.toFixed(3)} → ${reduced.rSquared.toFixed(3)}.`
+                          : ""
+                      }`
                     : result.ols.ok
                       ? ""
                       : `Model not fitted: ${result.ols.message}`}

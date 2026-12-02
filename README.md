@@ -2,7 +2,9 @@
 
 **An interactive, recruiter-friendly demo of multivariate data analysis: correlation, OLS multiple regression and multicollinearity (VIF) checks on a deterministic synthetic delivery-performance dataset.**
 
-> University Project (SRH Hamburg), collaborative coursework, 2024; independently rebuilt as an interactive demo in 2026.
+> University project (SRH Hamburg), collaborative coursework, 2024; independently rebuilt as an interactive demo in 2026 with AI assistance · synthetic data
+
+Built by Harsh Patil · [LinkedIn](https://linkedin.com/in/harshpatil05) · [GitHub](https://github.com/harshpatil01)
 
 ## Coursework scope and rebuild boundary
 
@@ -36,12 +38,14 @@ This is a **learning prototype**, not an analytical tool used in a business. It 
 
 - **30-second executive overview** with count-up KPIs (R², adjusted R², observations, highest VIF), a line of the first 64 generated delivery scores that draws in on load, morphs when inputs change and carries a travelling marker, and a one-line read-out of the current model.
 - **Three-question coursework scope map.** Q1 (sales/margin exploration) and Q2 (three-group ANOVA comparison) are clearly labelled as coursework context not rebuilt here; Q3 is labelled as the interactive module. The map includes attribution and an explicit no-exam-data/no-answers boundary.
-- **Case study strip: coursework question → analysis → model comparison.** What Question 3 asked (course scope, 2024), the six-step analysis path with a current value per step (this synthetic rebuild, 2026), and what a visitor can change. Course scope and rebuild boundaries are stated side by side.
-- **Control panel:** noise level, predictor correlation strength, number of observations, predictor selection, diagnostics stress tests (exact duplicate predictor, constant predictor), reset and CSV download.
+- **Case study strip: coursework question → analysis → model comparison.** What Question 3 asked (course scope, 2024), the six-step analysis path with a current value per step (this synthetic rebuild, 2026), and what a visitor can change.
+- **A built-in multicollinearity lesson.** By default, supplier performance rating and production efficiency overlap (r ≈ 0.90, VIF 5.86 and 5.47). In the full model production efficiency is not significant (p ≈ 0.30) even though the simulation gives it a real effect; refitting without the rating barely moves R² (0.801 → 0.786) but cuts efficiency's standard error by 42% and makes it clearly significant. A **Low / High overlap** switch shows the same data without the overlap (highest VIF 1.89, every factor significant).
+- **"What this means" cards** after the regression and after the refit, written from the current numbers: which factors matter most, which effects are not pinned down and why, and what the VIF check changed.
+- **Control panel:** noise level, predictor correlation strength, rating–efficiency overlap (low / high), number of observations, predictor selection, diagnostics stress tests (exact duplicate predictor, constant predictor), reset and CSV download.
 - **Pearson correlation** of each selected predictor with delivery performance, plus an interactive scatterplot with a least-squares line for any predictor.
 - **OLS multiple regression:** the fitted equation in raw units with a worked reading of its largest term, coefficients, intercept, standard errors, t, two-sided p-values, 95% confidence intervals, standardized β, R², adjusted R², F-test, sample size, residual summary, and the known generating slope for comparison.
 - **Multicollinearity diagnostics:** predictor correlation heatmap and VIF by predictor, with 5 and 10 shown as screening guides, not pass/fail rules.
-- **Baseline vs reduced model:** remove one predictor and see how R², adjusted R², residual SE, VIFs and the remaining coefficients move.
+- **Baseline vs reduced model:** remove one predictor (each option shows its VIF) and see how R², adjusted R², residual SE, VIFs and the remaining coefficients, standard errors and p-values move; rows that change significance are highlighted.
 - **Helpful failures** instead of broken numbers for no predictors, too few observations, zero-variance predictors, a constant outcome and singular matrices.
 - **Plain-language interpretation panel** (screen-reader friendly, polite live region) generated from the current results.
 - **Purposeful motion:** a luminous marker continuously travels along the hero line of real synthetic delivery scores, reading out the order and score it passes (captioned “Synthetic sample · interactive analysis”, with a Pause motion button; it stops when scrolled off-screen). Also a staggered entrance for the overview, analysis-path steps that light up in sequence when scrolled into view and again via **Replay analysis path**, count-up numbers, easing bars and chart transitions, a one-shot highlight across each chart panel and path step after every real recomputation, and a header counter of recalculations with the measured compute time. An “Analysis running…” trace shows only while a deferred recomputation is pending. No fake live data, clocks or tickers; all motion is removed under `prefers-reduced-motion` (the marker rests on the last point).
@@ -60,15 +64,16 @@ This is a **learning prototype**, not an analytical tool used in a business. It 
 | VIF | VIFⱼ = 1/(1 − R²ⱼ) = (R⁻¹)ⱼⱼ, the diagonal of the inverse predictor correlation matrix |
 | Singularity | Gauss–Jordan inversion with partial pivoting; pivot < 1e-10 or VIF > 1e8 is reported as singular, with perfectly correlated pairs named |
 
-The t and F distributions use the regularized incomplete beta function (Lentz continued fraction) and a Lanczos log-gamma. Inferential results apply **only to the generated synthetic observations**.
+The t and F distributions use the regularized incomplete beta function (Lentz continued fraction) and a Lanczos log-gamma.
 
 ## Data generation (synthetic)
 
 - 400 rows, generated deterministically from fixed seed `20260412` with a Mulberry32 PRNG and Box–Muller normal draws. The same settings always give the same rows.
 - Nine predictors: order volume, order frequency, supplier capacity, geographic distance, supplier performance rating, inventory availability, production efficiency, disruption level, communication effectiveness. Outcome: delivery performance (0–100 score). Definitions and units are shown in the app.
 - Three shared latent factors (order scale, operational reliability, geography). Standardized predictor = a·factor + √(1 − a²)·own draw, where a = correlation strength × loading.
+- **Overlap pair.** The buyer's supplier rating is assumed to be largely built from the supplier's own production metrics. With overlap **high** (default), production efficiency's own draw = 0.8 × the rating's own draw + √(1 − 0.8²) × its own, giving r ≈ 0.90 at the default correlation strength. With overlap **low**, the two are linked only through the shared reliability factor (r ≈ 0.53).
 - Delivery score = 70 + Σ (generating effect × standardized predictor) + noise (SD = 4 × noise level), clipped to 0–100.
-- **Limitations:** relationships are linear and additive by construction; clipping adds slight non-linearity at extremes; rows are independent with no time or supplier grouping; generating effects are illustrative choices, not real-world estimates.
+- **Limitations:** relationships are linear and additive by construction; clipping adds slight non-linearity at extremes; rows are independent with no time or supplier grouping; generating effects are illustrative choices, not real-world estimates; standard errors, p-values and intervals describe only these generated observations.
 
 ## Stack
 
@@ -100,11 +105,11 @@ src/
 
 ## Testing (verified)
 
-`bunx vitest run` on 1 December 2026: **4 test files, 28 tests, all passing.**
+`bunx vitest run` on 2 December 2026: **4 test files, 32 tests, all passing.**
 
 - `distributions.test.ts`: t two-sided p-values, t quantiles and F upper-tail p-values match SciPy 1.18 reference values.
 - `stats.test.ts`: OLS coefficients, standard errors, t, p, R², adjusted R², F, confidence interval, residual quartiles, Pearson r and VIF match NumPy/SciPy references; no-predictor, too-few-rows, zero-variance, singular-duplicate and constant-outcome cases return explained failures.
-- `lab.test.ts`: 400 rows × 9 predictors; identical output for identical settings; values within stated ranges; more noise lowers R²; stronger correlation raises max VIF (< 1.5 at 0, > 10 at 0.98); removing a predictor never raises R²; generating-slope signs recovered at low noise; stress tests produce the expected failures.
+- `lab.test.ts`: 400 rows × 9 predictors; identical output for identical settings; values within stated ranges; more noise lowers R²; stronger correlation raises max VIF (< 1.5 at 0, > 10 at 0.98); removing a predictor never raises R²; generating-slope signs recovered at low noise; stress tests produce the expected failures; the default dataset has rating–efficiency r between 0.85 and 0.95 with both VIFs above 5 (all VIFs below 5 at low overlap); the default refit loses less than 0.02 R² while production efficiency's SE falls by over 30% and it becomes significant at 5%; at low overlap the same effect is significant in the full model.
 - `app-routing.test.tsx`: the home page route resolves.
 
 The interface was also checked in headless Chromium: keyboard slider changes recompute the interpretation, stress tests show singular and zero-variance messages, deselecting all predictors shows the no-predictors message, the CSV download contains a header plus 400 rows, and the page has no horizontal scroll at 390 px width.

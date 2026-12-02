@@ -4,7 +4,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Slider } from "@/components/ui/slider";
-import { N_ROWS, PREDICTORS, PREDICTOR_KEYS, type PredictorKey } from "@/lib/analysis/dataset";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { type OverlapLevel, N_ROWS, PREDICTORS, PREDICTOR_KEYS, type PredictorKey } from "@/lib/analysis/dataset";
 import { DEFAULT_SETTINGS, type LabSettings, type StressTest } from "@/lib/analysis/lab";
 import { AnalysisStatus } from "./AnalysisStatus";
 
@@ -110,6 +111,30 @@ export function ControlPanel({ settings, onChange, onReset, onDownload, running,
           hint="How strongly predictors share hidden common factors. Higher values create multicollinearity."
           onChange={(correlation) => onChange({ correlation })}
         />
+        <fieldset aria-describedby="overlap-hint">
+          <legend className="mb-2 text-sm font-medium text-foreground">Rating–efficiency overlap</legend>
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            value={settings.overlap}
+            onValueChange={(v) => {
+              if (v === "low" || v === "high") onChange({ overlap: v as OverlapLevel });
+            }}
+            className="grid grid-cols-2 gap-1"
+            aria-label="Rating–efficiency overlap"
+          >
+            <ToggleGroupItem value="low" className="h-8 text-xs data-[state=on]:border-primary/60 data-[state=on]:bg-primary/15 data-[state=on]:text-primary">
+              Low
+            </ToggleGroupItem>
+            <ToggleGroupItem value="high" className="h-8 text-xs data-[state=on]:border-primary/60 data-[state=on]:bg-primary/15 data-[state=on]:text-primary">
+              High
+            </ToggleGroupItem>
+          </ToggleGroup>
+          <p id="overlap-hint" className="mt-2 text-[11px] leading-snug text-muted-foreground">
+            High makes supplier rating and production efficiency measure nearly the same thing (VIF above 5). Low leaves only
+            the shared reliability factor.
+          </p>
+        </fieldset>
         <SliderField
           id="sample"
           label="Observations used"
@@ -185,7 +210,7 @@ export function ControlPanel({ settings, onChange, onReset, onDownload, running,
             <Download aria-hidden /> CSV
           </Button>
           <p className="col-span-2 text-[11px] leading-snug text-muted-foreground">
-            CSV contains all 400 synthetic rows at the current noise and correlation settings.
+            CSV contains all 400 synthetic rows at the current noise, correlation and overlap settings.
           </p>
         </div>
       </div>

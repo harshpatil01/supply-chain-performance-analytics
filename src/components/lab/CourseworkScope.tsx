@@ -85,18 +85,6 @@ export function CourseworkScope() {
           </li>
         ))}
       </ol>
-      <div className="mt-3 grid gap-2 rounded-xl border border-border bg-muted/40 p-4 text-xs leading-relaxed text-muted-foreground md:grid-cols-2">
-        <p>
-          <span className="font-medium text-foreground">Attribution:</span> collaborative SRH
-          Hamburg coursework, 2024; Question 3 independently rebuilt in 2026 with Lovable / AI
-          assistance.
-        </p>
-        <p>
-          <span className="font-medium text-foreground">Source boundary:</span> high-level summaries
-          only. No exam datasets, answers, grades, statistical outputs, answer charts or original
-          visuals are included.
-        </p>
-      </div>
     </Section>
   );
 }

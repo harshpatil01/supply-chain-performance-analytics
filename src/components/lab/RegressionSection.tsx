@@ -5,7 +5,7 @@ import type { LabResult } from "@/lib/analysis/lab";
 import type { OlsSuccess } from "@/lib/analysis/stats";
 import { cn } from "@/lib/utils";
 import { FailureNotice } from "./FailureNotice";
-import { Kpi, Notice, Panel, PanelTitle, Section } from "./primitives";
+import { Kpi, MeaningCard, Notice, Panel, PanelTitle, Section } from "./primitives";
 import { coef, num, pValue, shortLabel } from "./format";
 
 export function RegressionSection({ result }: { result: LabResult }) {
@@ -47,7 +47,7 @@ export function RegressionSection({ result }: { result: LabResult }) {
 
           <Panel className="p-0">
             <div className="p-5 pb-3">
-              <PanelTitle hint="Classical OLS standard errors assuming independent, constant-variance errors. p-values are two-sided t-tests of b = 0 and describe only these synthetic observations. The generating slope is the true per-unit effect used to build the data.">
+              <PanelTitle hint="Classical OLS standard errors assuming independent, constant-variance errors. p-values are two-sided t-tests of b = 0. The generating slope is the true per-unit effect used to build the data.">
                 Coefficient table
               </PanelTitle>
             </div>
@@ -135,8 +135,7 @@ export function RegressionSection({ result }: { result: LabResult }) {
               <p>
                 <strong className="text-foreground">Reading direction:</strong> a positive coefficient means higher values of
                 that predictor go with higher delivery performance once the other selected predictors are held fixed; a
-                negative one means lower. Signs can differ from the simple correlation when predictors overlap. Inferential
-                results (standard errors, p-values, intervals) apply only to these generated observations.
+                negative one means lower. Signs can differ from the simple correlation when predictors overlap.
               </p>
             </Notice>
           </div>
@@ -146,6 +145,8 @@ export function RegressionSection({ result }: { result: LabResult }) {
               estimates here are unstable and intervals wide.
             </Notice>
           ) : null}
+
+          <MeaningCard id="regression-meaning" lines={result.regressionSummary} />
         </div>
       )}
     </Section>
@@ -204,7 +205,7 @@ function FittedEquation({ ols }: { ols: OlsSuccess }) {
   const unit = PREDICTORS.find((p) => p.key === largest.key)?.unit;
   return (
     <Panel live id="regression-equation" className="scroll-mt-24">
-      <PanelTitle hint="Recomputed from the current synthetic fit, in raw units. It is not the coursework's equation and changes with every input.">
+      <PanelTitle hint="Recomputed from the current fit, in raw units; it changes with every input.">
         Fitted regression equation
       </PanelTitle>
       <p className="font-mono text-sm leading-7 text-foreground">

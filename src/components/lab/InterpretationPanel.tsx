@@ -11,7 +11,7 @@ export function InterpretationPanel({ result }: { result: LabResult }) {
         </h2>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Generated from the current results. Applies only to these synthetic observations.
+        Generated from the current results.
       </p>
       <div aria-live="polite" className="mt-3 space-y-2 text-sm leading-relaxed text-foreground/90">
         {result.interpretation.map((line, i) => (

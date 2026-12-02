@@ -1,12 +1,18 @@
 import { Panel, Section } from "./primitives";
-import { CONTEXT_LABEL } from "./Overview";
+
+const LIMITATIONS = [
+  "All data is synthetic and generated for this demo. It represents no real company, supplier or ERP system, and no exam dataset, original result, regression equation, slide or chart is included or reproduced.",
+  "Results illustrate the methods, not actual supplier or company performance. This is a learning prototype, not a business tool.",
+  "The true relationships are linear and additive by construction, so OLS fits well; real operations data is messier. Clipping at range limits adds slight non-linearity at the extremes.",
+  "Rows are independent with constant-variance noise; there is no time, supplier grouping or seasonality.",
+  "Standard errors, p-values and intervals use classical OLS assumptions and describe only these generated observations. Generating effects are illustrative choices, not estimates of any real-world effect.",
+];
 
 export function AboutSection() {
   return (
-    <Section id="about" eyebrow="About" title="Context and attribution">
+    <Section id="about" eyebrow="About" title="Context, attribution and limitations">
       <Panel>
-        <p className="font-mono text-xs text-primary">{CONTEXT_LABEL}</p>
-        <div className="mt-4 grid gap-6 text-sm leading-relaxed text-muted-foreground md:grid-cols-2">
+        <div className="grid gap-6 text-sm leading-relaxed text-muted-foreground md:grid-cols-2">
           <div>
             <h3 className="font-semibold text-foreground">Original coursework (2024)</h3>
             <p className="mt-1">
@@ -20,11 +26,18 @@ export function AboutSection() {
           <div>
             <h3 className="font-semibold text-foreground">This rebuild (2026)</h3>
             <p className="mt-1">
-              An independent interactive implementation by Harsh Patil, built with AI assistance (Lovable). It uses a fresh
-              synthetic dataset; no exam dataset, source spreadsheet, original result, regression equation, slide or chart is
-              included or reproduced. It is a learning prototype, not an analytical tool used in a business.
+              An independent interactive implementation by Harsh Patil, built with AI assistance (Lovable), on a fresh
+              deterministic synthetic dataset.
             </p>
           </div>
+        </div>
+        <div className="mt-6 border-t border-border pt-5">
+          <h3 className="text-sm font-semibold text-foreground">Limitations</h3>
+          <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+            {LIMITATIONS.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
         </div>
       </Panel>
     </Section>

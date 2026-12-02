@@ -1,6 +1,6 @@
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DATASET_SEED, N_ROWS, OUTCOME, PREDICTORS, type SyntheticRow } from "@/lib/analysis/dataset";
+import { DATASET_SEED, N_ROWS, OUTCOME, OVERLAP_BLEND, OVERLAP_PAIR, PREDICTORS, type SyntheticRow } from "@/lib/analysis/dataset";
 import { Panel, PanelTitle, Section } from "./primitives";
 import { num } from "./format";
 
@@ -11,8 +11,8 @@ export function DataSection({ preview, onDownload }: { preview: SyntheticRow[]; 
     <Section
       id="data"
       eyebrow="Data"
-      title="Synthetic dataset, assumptions and limitations"
-      description={`${N_ROWS} rows generated deterministically from fixed seed ${DATASET_SEED}. The data is invented for this demo: it represents no real company, supplier or ERP system, and contains no exam dataset or original coursework result.`}
+      title="Synthetic dataset and how it is generated"
+      description={`${N_ROWS} rows generated deterministically from fixed seed ${DATASET_SEED}.`}
     >
       <div className="space-y-4">
         <Panel className="p-0">
@@ -41,7 +41,10 @@ export function DataSection({ preview, onDownload }: { preview: SyntheticRow[]; 
                     <td className="px-3 py-2 text-muted-foreground">{p.definition}</td>
                     <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">{p.unit}</td>
                     <td className="px-3 py-2 text-right font-mono whitespace-nowrap text-muted-foreground">{p.mean} ± {p.sd}</td>
-                    <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">{LATENT_LABEL[p.latent]}</td>
+                    <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
+                      {LATENT_LABEL[p.latent]}
+                      {p.key === OVERLAP_PAIR.b ? <div className="text-[10px]">+ overlap with rating</div> : null}
+                    </td>
                     <td className="px-5 py-2 text-right font-mono text-foreground">{p.trueEffect > 0 ? "+" : ""}{num(p.trueEffect, 1)}</td>
                   </tr>
                 ))}
@@ -58,28 +61,21 @@ export function DataSection({ preview, onDownload }: { preview: SyntheticRow[]; 
           </div>
         </Panel>
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Panel>
+        <Panel>
             <PanelTitle>How the data is generated</PanelTitle>
             <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
               <li>A seeded Mulberry32 generator with Box–Muller draws three shared factors (order scale, operational reliability, geography) and one own draw per predictor, per row.</li>
               <li>Each standardized predictor = a·factor + √(1 − a²)·own draw, where a = correlation strength × loading. Disruption loads negatively on reliability.</li>
+              <li>
+                Overlap: with the high setting, production efficiency&apos;s own draw is {OVERLAP_BLEND.high} × supplier
+                rating&apos;s own draw + √(1 − {OVERLAP_BLEND.high}²) × its own, so at the default correlation strength the two correlate at about 0.9 and both VIFs
+                exceed 5. The low setting leaves only the shared reliability factor.
+              </li>
               <li>Values are rescaled to realistic units, clipped to plausible ranges and rounded.</li>
               <li>Delivery score = {OUTCOME.baseline} + Σ (generating effect × standardized predictor) + noise, with noise SD = 4 × noise level, clipped to 0–100 and rounded to 0.1.</li>
               <li>Moving a slider re-weights the same underlying draws, so results change smoothly and identically every time.</li>
             </ol>
-          </Panel>
-          <Panel>
-            <PanelTitle>Limitations</PanelTitle>
-            <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-              <li>The true relationships are linear and additive by construction, so OLS fits well. Real operations data is messier.</li>
-              <li>Clipping at range limits and at 0/100 adds slight non-linearity at the extremes.</li>
-              <li>Rows are independent with constant-variance noise; there is no time, supplier grouping or seasonality.</li>
-              <li>p-values and intervals use classical OLS assumptions and describe only these synthetic observations.</li>
-              <li>Generating effects are illustrative choices, not estimates of any real-world effect.</li>
-            </ul>
-          </Panel>
-        </div>
+        </Panel>
 
         <Panel className="p-0">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 p-5 pb-3">

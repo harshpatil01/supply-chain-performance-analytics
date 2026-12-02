@@ -1,5 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { AlertTriangle, Info } from "lucide-react";
+import { AlertTriangle, Info, Lightbulb } from "lucide-react";
 import { useCountUp } from "@/hooks/use-count-up";
 import { cn } from "@/lib/utils";
 import { useRecalcVersion } from "./recalc";
@@ -51,6 +51,31 @@ export function Panel({
       ) : null}
       {children}
     </div>
+  );
+}
+
+/** Plain-English "What this means" card; lines come pre-written from src/lib/analysis. */
+export function MeaningCard({ id, lines }: { id: string; lines: readonly string[] }) {
+  return (
+    <Panel live className="border-primary/30 bg-primary/5">
+      <div className="flex items-center gap-2">
+        <Lightbulb aria-hidden className="size-4 shrink-0 text-primary" />
+        <h3 id={`${id}-title`} className="text-sm font-semibold text-foreground">
+          What this means
+        </h3>
+      </div>
+      <ul className="mt-3 space-y-2 text-sm leading-relaxed text-foreground/90">
+        {lines.map((line) => {
+          const takeaway = line.startsWith("Takeaway:");
+          return (
+            <li key={line} className={cn("grid grid-cols-[0.75rem_minmax(0,1fr)] gap-2", takeaway && "pt-1 font-medium text-foreground")}>
+              <span aria-hidden className={cn("mt-2 size-1.5 rounded-full", takeaway ? "bg-primary" : "bg-muted-foreground/60")} />
+              <span className="min-w-0">{line}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
   );
 }
 

@@ -22,14 +22,16 @@ const TRACE_ORDERS = 64;
 
 const NAV = [
   ["Overview", "#overview"],
-  ["Scope", "#coursework-scope"],
-  ["Q3 case study", "#case-study"],
   ["Correlation", "#correlation"],
   ["Regression", "#regression"],
   ["Multicollinearity", "#multicollinearity"],
   ["Compare", "#comparison"],
-  ["Data", "#data"],
   ["About", "#about"],
+] as const;
+
+const LINKS = [
+  ["LinkedIn", "https://linkedin.com/in/harshpatil05"],
+  ["GitHub", "https://github.com/harshpatil01"],
 ] as const;
 
 export function LabPage() {
@@ -47,9 +49,9 @@ export function LabPage() {
   }, [deferred]);
 
   const { preview, trace } = useMemo(() => {
-    const rows = generateDataset({ noise: deferred.noise, correlation: deferred.correlation });
+    const rows = generateDataset({ noise: deferred.noise, correlation: deferred.correlation, overlap: deferred.overlap });
     return { preview: rows.slice(0, 6), trace: rows.slice(0, TRACE_ORDERS).map((r) => r.deliveryPerformance) };
-  }, [deferred.noise, deferred.correlation]);
+  }, [deferred.noise, deferred.correlation, deferred.overlap]);
 
   // Counts real recomputations (not renders) so highlights only follow an actual change.
   const [recalcs, setRecalcs] = useState(0);
@@ -63,10 +65,13 @@ export function LabPage() {
   const update = useCallback((patch: Partial<LabSettings>) => setSettings((s) => ({ ...s, ...patch })), []);
   const reset = useCallback(() => setSettings(DEFAULT_SETTINGS), []);
   const download = useCallback(() => {
-    const rows = generateDataset({ noise: settings.noise, correlation: settings.correlation });
+    const rows = generateDataset({ noise: settings.noise, correlation: settings.correlation, overlap: settings.overlap });
     const blob = new Blob([datasetToCsv(rows)], { type: "text/csv;charset=utf-8" });
-    downloadBlob(blob, `delivery-lab-synthetic_noise-${settings.noise.toFixed(2)}_corr-${settings.correlation.toFixed(2)}.csv`);
-  }, [settings.noise, settings.correlation]);
+    downloadBlob(
+      blob,
+      `delivery-lab-synthetic_noise-${settings.noise.toFixed(2)}_corr-${settings.correlation.toFixed(2)}_overlap-${settings.overlap}.csv`,
+    );
+  }, [settings.noise, settings.correlation, settings.overlap]);
 
   return (
     <RecalcContext.Provider value={recalcs}>
@@ -75,15 +80,15 @@ export function LabPage() {
         Skip to analysis
       </a>
       <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
-        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
-          <a href="#overview" className="flex min-w-0 items-center gap-2.5">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+          <a href="#overview" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-md bg-primary font-mono text-xs font-semibold text-primary-foreground">
               Δ
             </span>
-            <span className="truncate text-sm font-semibold">Delivery Performance Analytics Lab</span>
+            <span className="text-[13px] font-semibold whitespace-nowrap sm:text-sm">Delivery Performance Analytics Lab</span>
           </a>
-          <div className="flex items-center gap-4">
-            <span className="hidden items-center gap-2 font-mono text-[11px] text-muted-foreground tabular md:inline-flex">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="hidden items-center gap-2 font-mono text-[11px] whitespace-nowrap text-muted-foreground tabular md:inline-flex lg:hidden xl:inline-flex">
               <span aria-hidden className="relative inline-flex size-2">
                 {recalcs > 0 ? <span key={recalcs} className="absolute inset-0 animate-ping-once rounded-full bg-positive" /> : null}
                 <span className={cn("size-2 rounded-full transition-colors", running ? "bg-primary" : "bg-positive")} />
@@ -93,15 +98,15 @@ export function LabPage() {
                 {mounted && !running ? <span className="hidden xl:inline"> · {ms < 1 ? "< 1" : ms.toFixed(0)} ms</span> : null}
               </span>
             </span>
-            <nav aria-label="Sections" className="hidden items-center gap-4 text-xs text-muted-foreground lg:flex">
+            <nav aria-label="Sections" className="hidden items-center gap-4 text-xs whitespace-nowrap text-muted-foreground lg:flex">
               {NAV.map(([label, href]) => (
                 <a key={href} href={href} className="rounded transition-colors hover:text-foreground focus-visible:text-foreground">
                   {label}
                 </a>
               ))}
             </nav>
-            <Button type="button" size="sm" variant="outline" onClick={download}>
-              <Download aria-hidden /> <span className="hidden sm:inline">Synthetic</span> CSV
+            <Button type="button" size="sm" variant="outline" onClick={download} aria-label="Download synthetic CSV" className="shrink-0 px-2.5 sm:px-3">
+              <Download aria-hidden /> <span className="hidden sm:inline">Synthetic CSV</span>
             </Button>
           </div>
         </div>
@@ -138,7 +143,17 @@ export function LabPage() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between sm:px-6 lg:px-8">
-          <p>Delivery Performance Analytics Lab · synthetic data only · results illustrate methods, not real performance.</p>
+          <p>
+            Built by Harsh Patil
+            {LINKS.map(([label, href]) => (
+              <span key={href}>
+                {" · "}
+                <a href={href} target="_blank" rel="noopener noreferrer" className="rounded text-foreground underline-offset-4 hover:text-primary hover:underline">
+                  {label}
+                </a>
+              </span>
+            ))}
+          </p>
           <p>MIT License · 2026</p>
         </div>
       </footer>

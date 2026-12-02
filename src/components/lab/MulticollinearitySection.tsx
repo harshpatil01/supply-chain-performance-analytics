@@ -16,7 +16,8 @@ export function MulticollinearitySection({ result }: { result: LabResult }) {
         <>
           When predictors move together, regression struggles to separate their effects: coefficients become unstable and
           standard errors inflate. The variance inflation factor is VIF<sub>j</sub> = 1 / (1 − R²<sub>j</sub>), where R²
-          <sub>j</sub> comes from regressing predictor j on all other selected predictors.
+          <sub>j</sub> comes from regressing predictor j on all other selected predictors. Supplier rating and production
+          efficiency overlap by design; switch the overlap between low and high in the control panel to see the difference.
         </>
       }
     >
