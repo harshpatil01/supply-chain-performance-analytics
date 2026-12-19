@@ -1,5 +1,5 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Download } from "lucide-react";
+import { Download, Container } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { datasetToCsv, generateDataset } from "@/lib/analysis/dataset";
 import { DEFAULT_SETTINGS, computeLab, type LabSettings } from "@/lib/analysis/lab";
@@ -21,11 +21,13 @@ import { RecalcContext } from "./recalc";
 const TRACE_ORDERS = 64;
 
 const NAV = [
-  ["Overview", "#overview"],
+  ["Shortfalls", "#exceptions"],
+  ["Model", "#main"],
   ["Correlation", "#correlation"],
   ["Regression", "#regression"],
-  ["Multicollinearity", "#multicollinearity"],
+  ["VIF", "#multicollinearity"],
   ["Compare", "#comparison"],
+  ["Coursework", "#coursework-scope"],
   ["About", "#about"],
 ] as const;
 
@@ -48,10 +50,18 @@ export function LabPage() {
     return { result: res, ms: t1 - t0 };
   }, [deferred]);
 
-  const { preview, trace } = useMemo(() => {
-    const rows = generateDataset({ noise: deferred.noise, correlation: deferred.correlation, overlap: deferred.overlap });
-    return { preview: rows.slice(0, 6), trace: rows.slice(0, TRACE_ORDERS).map((r) => r.deliveryPerformance) };
-  }, [deferred.noise, deferred.correlation, deferred.overlap]);
+  const { preview, trace, rows } = useMemo(() => {
+    const rows = generateDataset({
+      noise: deferred.noise,
+      correlation: deferred.correlation,
+      overlap: deferred.overlap,
+    });
+    return {
+      rows: rows.slice(0, result.n),
+      preview: rows.slice(0, 6),
+      trace: rows.slice(0, Math.min(TRACE_ORDERS, result.n)).map((r) => r.deliveryPerformance),
+    };
+  }, [deferred.noise, deferred.correlation, deferred.overlap, result.n]);
 
   // Counts real recomputations (not renders) so highlights only follow an actual change.
   const [recalcs, setRecalcs] = useState(0);
@@ -62,10 +72,17 @@ export function LabPage() {
     setRecalcs((c) => c + 1);
   }, [result]);
 
-  const update = useCallback((patch: Partial<LabSettings>) => setSettings((s) => ({ ...s, ...patch })), []);
+  const update = useCallback(
+    (patch: Partial<LabSettings>) => setSettings((s) => ({ ...s, ...patch })),
+    [],
+  );
   const reset = useCallback(() => setSettings(DEFAULT_SETTINGS), []);
   const download = useCallback(() => {
-    const rows = generateDataset({ noise: settings.noise, correlation: settings.correlation, overlap: settings.overlap });
+    const rows = generateDataset({
+      noise: settings.noise,
+      correlation: settings.correlation,
+      overlap: settings.overlap,
+    });
     const blob = new Blob([datasetToCsv(rows)], { type: "text/csv;charset=utf-8" });
     downloadBlob(
       blob,
@@ -75,89 +92,125 @@ export function LabPage() {
 
   return (
     <RecalcContext.Provider value={recalcs}>
-    <div className="min-h-screen bg-background text-foreground">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
-        Skip to analysis
-      </a>
-      <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
-          <a href="#overview" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-md bg-primary font-mono text-xs font-semibold text-primary-foreground">
-              Δ
-            </span>
-            <span className="text-[13px] font-semibold whitespace-nowrap sm:text-sm">Supply Chain Performance Analytics</span>
-          </a>
-          <div className="flex min-w-0 items-center gap-4">
-            <span className="hidden items-center gap-2 font-mono text-[11px] whitespace-nowrap text-muted-foreground tabular md:inline-flex lg:hidden xl:inline-flex">
-              <span aria-hidden className="relative inline-flex size-2">
-                {recalcs > 0 ? <span key={recalcs} className="absolute inset-0 animate-ping-once rounded-full bg-positive" /> : null}
-                <span className={cn("size-2 rounded-full transition-colors", running ? "bg-primary" : "bg-positive")} />
+      <div className="min-h-screen bg-background text-foreground">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
+        >
+          Skip to analysis
+        </a>
+        <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-6 lg:px-8">
+            <a href="#overview" className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+              <span
+                aria-hidden
+                className="grid size-7 shrink-0 place-items-center rounded-md bg-primary font-mono text-xs font-semibold text-primary-foreground"
+              >
+                <Container size={19} />
               </span>
-              <span>
-                {running ? "Recalculating…" : `Synthetic · ${recalcs} recalc${recalcs === 1 ? "" : "s"}`}
-                {mounted && !running ? <span className="hidden xl:inline"> · {ms < 1 ? "< 1" : ms.toFixed(0)} ms</span> : null}
+              <span className="text-[13px] font-semibold whitespace-nowrap sm:text-sm">
+                Delivery Insights
               </span>
-            </span>
-            <nav aria-label="Sections" className="hidden items-center gap-4 text-xs whitespace-nowrap text-muted-foreground lg:flex">
-              {NAV.map(([label, href]) => (
-                <a key={href} href={href} className="rounded transition-colors hover:text-foreground focus-visible:text-foreground">
-                  {label}
-                </a>
-              ))}
-            </nav>
-            <Button type="button" size="sm" variant="outline" onClick={download} aria-label="Download synthetic CSV" className="shrink-0 px-2.5 sm:px-3">
-              <Download aria-hidden /> <span className="hidden sm:inline">Synthetic CSV</span>
-            </Button>
+            </a>
+            <div className="flex min-w-0 items-center gap-4">
+              <nav
+                aria-label="Sections"
+                className="hidden items-center gap-4 text-xs whitespace-nowrap text-muted-foreground lg:flex"
+              >
+                {NAV.map(([label, href]) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="rounded transition-colors hover:text-foreground focus-visible:text-foreground"
+                  >
+                    {label}
+                  </a>
+                ))}
+              </nav>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={download}
+                aria-label="Download synthetic CSV"
+                className="shrink-0 px-2.5 sm:px-3"
+              >
+                <Download aria-hidden /> <span className="hidden sm:inline">Full CSV</span>
+              </Button>
+            </div>
           </div>
+        </header>
+
+        <Overview
+          result={result}
+          trace={trace}
+          rows={rows}
+          explore={(scatterKey) => update({ scatterKey })}
+        />
+
+        <div
+          id="main"
+          className="scroll-mt-14 mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:px-8"
+        >
+          <aside
+            aria-labelledby="controls-title"
+            className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto"
+          >
+            <ControlPanel
+              settings={settings}
+              onChange={update}
+              onReset={reset}
+              onDownload={download}
+              running={running}
+              lastMs={mounted ? ms : null}
+            />
+          </aside>
+          <main
+            className={cn(
+              "min-w-0 space-y-14 transition-opacity duration-200",
+              running && "opacity-75",
+            )}
+          >
+            <InterpretationPanel result={result} />
+            <CorrelationSection
+              result={result}
+              onScatterChange={(scatterKey) => update({ scatterKey })}
+            />
+            <RegressionSection result={result} />
+            <MulticollinearitySection result={result} />
+            <ComparisonSection result={result} onDropChange={(dropKey) => update({ dropKey })} />
+            <DataSection preview={preview} onDownload={download} />
+            <AboutSection />
+          </main>
         </div>
-      </header>
 
-      <Overview result={result} trace={trace} />
-
-      <div className="mx-auto max-w-7xl space-y-12 px-4 pt-12 sm:px-6 lg:px-8">
-        <CourseworkScope />
-        <CaseStudy result={result} />
-      </div>
-
-      <div id="main" className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:px-8">
-        <aside aria-labelledby="controls-title" className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
-          <ControlPanel
-            settings={settings}
-            onChange={update}
-            onReset={reset}
-            onDownload={download}
-            running={running}
-            lastMs={mounted ? ms : null}
-          />
-        </aside>
-        <main className={cn("min-w-0 space-y-14 transition-opacity duration-200", running && "opacity-75")}>
-          <InterpretationPanel result={result} />
-          <CorrelationSection result={result} onScatterChange={(scatterKey) => update({ scatterKey })} />
-          <RegressionSection result={result} />
-          <MulticollinearitySection result={result} />
-          <ComparisonSection result={result} onDropChange={(dropKey) => update({ dropKey })} />
-          <DataSection preview={preview} onDownload={download} />
-          <AboutSection />
-        </main>
-      </div>
-
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between sm:px-6 lg:px-8">
-          <p>
-            Built by Harsh Patil
-            {LINKS.map(([label, href]) => (
-              <span key={href}>
-                {" · "}
-                <a href={href} target="_blank" rel="noopener noreferrer" className="rounded text-foreground underline-offset-4 hover:text-primary hover:underline">
-                  {label}
-                </a>
-              </span>
-            ))}
-          </p>
-          <p>MIT License · 2026</p>
+        <div className="mx-auto max-w-7xl space-y-12 px-4 pb-12 sm:px-6 lg:px-8">
+          <CourseworkScope />
+          <CaseStudy result={result} />
         </div>
-      </footer>
-    </div>
+
+        <footer className="border-t border-border">
+          <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+            <p>
+              Built by Harsh Patil
+              {LINKS.map(([label, href]) => (
+                <span key={href}>
+                  {" · "}
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded text-foreground underline-offset-4 hover:text-primary hover:underline"
+                  >
+                    {label}
+                  </a>
+                </span>
+              ))}
+            </p>
+            <p>MIT License · 2026</p>
+          </div>
+        </footer>
+      </div>
     </RecalcContext.Provider>
   );
 }
