@@ -35,7 +35,7 @@ export function CourseworkScope() {
       id="coursework-scope"
       eyebrow="Coursework scope · 2024"
       title="Three questions. One interactive rebuild."
-      description="The collaborative SRH Hamburg Business Intelligence and Big Data examination covered three analytical tasks. This independent 2026 demo rebuilds Question 3 only; Questions 1 and 2, including the original Qlik Sense and Excel sales and margin dashboards, are shown as context, not implemented analyses."
+      description="The collaborative SRH University Business Intelligence and Big Data examination covered three analytical tasks. This independent 2026 demo rebuilds Question 3 only; Questions 1 and 2, including the original Qlik Sense and Excel sales and margin dashboards, are shown as context, not implemented analyses."
     >
       <ol
         className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-3"

@@ -16,7 +16,7 @@ export function AboutSection() {
           <div>
             <h3 className="font-semibold text-foreground">Original coursework (2024)</h3>
             <p className="mt-1">
-              The original Business Intelligence and Big Data coursework at SRH Hamburg was
+              The original Business Intelligence and Big Data coursework at SRH University was
               collaborative work by Rogy Jacob, Harsh Patil, Mohammad Alkhasawneh and Shivam Singh.
               This demo revisits only Question 3: multivariate descriptive statistics, scatter plots
               and Pearson correlations between delivery performance and nine independent variables,
