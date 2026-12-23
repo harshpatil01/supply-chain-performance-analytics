@@ -80,14 +80,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Business Intelligence & Supply Chain Performance Analytics — interactive demo" },
+      { title: "Delivery Performance · Supply Chain Performance Analytics" },
       {
         name: "description",
         content:
           "Interactive demo of correlation, OLS regression and multicollinearity (VIF) checks on a synthetic delivery-performance dataset.",
       },
       { name: "author", content: "Harsh Patil" },
-      { property: "og:title", content: "Business Intelligence & Supply Chain Performance Analytics — interactive demo" },
+      { name: "twitter:title", content: "Delivery Performance" },
+      { property: "og:title", content: "Delivery Performance" },
       {
         property: "og:description",
         content:

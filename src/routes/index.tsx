@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LabPage } from "@/components/lab/LabPage";
 
-const TITLE = "Business Intelligence & Supply Chain Performance Analytics — interactive demo";
+const TITLE = "Delivery Performance · Supply Chain Performance Analytics";
 const DESCRIPTION =
   "Regression and multicollinearity (VIF) analysis of delivery performance: an interactive synthetic-data rebuild of Question 3 of a three-question SRH Hamburg BI coursework exam (2024).";
 const URL = "https://supply-chain-performance-analytics.lovable.app/";
@@ -13,7 +13,8 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: TITLE },
       { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
+      { name: "twitter:title", content: "Delivery Performance" },
+      { property: "og:title", content: "Delivery Performance" },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { property: "og:url", content: URL },

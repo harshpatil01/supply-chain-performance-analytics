@@ -109,7 +109,7 @@ export function LabPage() {
                 <Container size={19} />
               </span>
               <span className="text-[13px] font-semibold whitespace-nowrap sm:text-sm">
-                Delivery Insights
+                Delivery Performance
               </span>
             </a>
             <div className="flex min-w-0 items-center gap-4">

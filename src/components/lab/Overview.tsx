@@ -62,7 +62,7 @@ export function Overview({
             <span />
             Supply chain analytics
           </div>
-          <h1 id="overview-title">Delivery performance</h1>
+          <h1 id="overview-title">Delivery Performance</h1>
           <p>
             Set a delivery target, find the biggest shortfalls and compare the two groups across
             nine factors.

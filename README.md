@@ -1,4 +1,6 @@
-# Business Intelligence & Supply Chain Performance Analytics — interactive demo
+# Delivery Performance
+
+**Supply Chain Performance Analytics**
 
 **An interactive, recruiter-friendly demo of multivariate data analysis: correlation, OLS multiple regression and multicollinearity (VIF) checks on a deterministic synthetic delivery-performance dataset.**
 
