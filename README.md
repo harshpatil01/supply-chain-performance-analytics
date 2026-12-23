@@ -4,17 +4,17 @@
 
 **An interactive, recruiter-friendly demo of multivariate data analysis: correlation, OLS multiple regression and multicollinearity (VIF) checks on a deterministic synthetic delivery-performance dataset.**
 
-> University project (SRH Hamburg), collaborative coursework, 2024; independently rebuilt as an interactive demo in 2026 with AI assistance · synthetic data
+> University project (SRH University), collaborative coursework, 2024; independently rebuilt as an interactive demo in 2026 with AI assistance · synthetic data
 
 Built by Harsh Patil · [LinkedIn](https://linkedin.com/in/harshpatil05) · [GitHub](https://github.com/harshpatil01)
 
 **Live demo:** https://supply-chain-performance-analytics.lovable.app · **Code:** https://github.com/harshpatil01/supply-chain-performance-analytics
 
-*Regression and multicollinearity (VIF) analysis of delivery performance · interactive rebuild of Question 3 of an SRH Hamburg BI coursework exam (2024).*
+*Regression and multicollinearity (VIF) analysis of delivery performance · interactive rebuild of Question 3 of an SRH University BI coursework exam (2024).*
 
 ## Coursework scope and rebuild boundary
 
-The collaborative 2024 SRH Hamburg *Business Intelligence and Big Data* examination contained three questions. This README and the app's compact scope map summarize all three at a high level while keeping course datasets, answers and original visuals out of the rebuild:
+The collaborative 2024 SRH University *Business Intelligence and Big Data* examination contained three questions. This README and the app's compact scope map summarize all three at a high level while keeping course datasets, answers and original visuals out of the rebuild:
 
 1. **Q1 — Sales and margin exploration:** combine five transaction tables and explore sales and sales margin across 2008–2010; the original also included Qlik Sense and Excel dashboards for sales and margin analysis. **Coursework scope only; the analysis and dashboards are not rebuilt in this app.**
 2. **Q2 — Three-group comparison:** use descriptive statistics, normality checks and ANOVA to compare three groups and interpret the hypothesis test. **Coursework scope only; not rebuilt in this app.**
@@ -36,7 +36,7 @@ This is a **learning prototype**, not an analytical tool used in a business. It 
 
 ## Attribution
 
-- The original *Business Intelligence and Big Data* coursework (SRH Hamburg, Semester 2, 2024) was **collaborative work by Rogy Jacob, Harsh Patil, Mohammad Alkhasawneh and Shivam Singh**. This rebuild revisits only one of its topics: examining delivery-performance drivers with correlation, multicollinearity/VIF and regression.
+- The original *Business Intelligence and Big Data* coursework (SRH University, Semester 2, 2024) was **collaborative work by Rogy Jacob, Harsh Patil, Mohammad Alkhasawneh and Shivam Singh**. This rebuild revisits only one of its topics: examining delivery-performance drivers with correlation, multicollinearity/VIF and regression.
 - The 2026 interactive implementation is an **independent rebuild by Harsh Patil, made with AI assistance (Lovable)**.
 - **No exam dataset, source spreadsheet, original numeric result, regression equation, slide layout, screenshot or chart is included or reproduced.** All data is freshly generated, and every displayed number is recomputed from it.
 

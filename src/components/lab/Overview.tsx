@@ -18,7 +18,7 @@ import { Harbour } from "./Harbour";
 import "./delivery.css";
 
 const CONTEXT_LABEL =
-  "University Project (SRH Hamburg) · Collaborative coursework, 2024 · Rebuilt as an interactive demo in 2026 with AI assistance · Synthetic data";
+  "University Project (SRH University) · Collaborative coursework, 2024 · Rebuilt as an interactive demo in 2026 with AI assistance · Synthetic data";
 
 export function Overview({
   result,
