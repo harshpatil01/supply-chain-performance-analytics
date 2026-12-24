@@ -14,7 +14,7 @@ import { deliveryReview, exceptionsCsv } from "@/lib/analysis/delivery";
 import { downloadBlob } from "@/lib/download";
 import { Kpi } from "./primitives";
 import { HeroTrace } from "./HeroTrace";
-import { Harbour } from "./Harbour";
+import { NotebookCell } from "./NotebookCell";
 import "./delivery.css";
 
 const CONTEXT_LABEL =
@@ -77,7 +77,7 @@ export function Overview({
             </a>
           </div>
         </div>
-        <Harbour />
+        <NotebookCell result={result} />
       </div>
       <div className="dc-grid">
         <div className="dc-panel">

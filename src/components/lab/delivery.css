@@ -13,23 +13,14 @@
   padding: 17px 0;
 }
 .dc-hero {
-  position: relative;
-  isolation: isolate;
-  padding: 42px;
-  border-radius: 22px;
-  border: 1px solid #32465d;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 86% 60%, #36567a 0%, transparent 49%),
-    linear-gradient(115deg, #11273b, #132138);
-}
-.harbour {
-  position: absolute;
-  right: 1%;
-  width: 46%;
-  top: 1%;
-  height: 100%;
-  z-index: -1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 36px;
+  align-items: center;
+  padding: 34px 36px;
+  border-radius: 12px;
+  border: 1px solid #2a3a4e;
+  background: #0f1724;
 }
 .dc-hero h1 {
   font-size: clamp(34px, 4.2vw, 56px);
@@ -41,7 +32,7 @@
 .dc-hero p {
   font-size: 16px;
   line-height: 1.55;
-  max-width: min(47%, 480px);
+  max-width: 46ch;
   color: #c4d5e4;
 }
 .dc-kicker,
@@ -343,12 +334,6 @@
     font-size: 11px;
     padding: 13px 0;
   }
-  .harbour {
-    position: static;
-    width: 100%;
-    height: 172px;
-    margin-top: 8px;
-  }
   .dc-buttons {
     gap: 6px;
     margin-top: 18px;
@@ -407,4 +392,171 @@
   .dc-bars b {
     font-size: 12px;
   }
+}
+
+/* Hero notebook cell. */
+.dc-nb {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid #2a3a4e;
+  border-radius: 10px;
+  background: #0a111c;
+  font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, monospace;
+  font-size: 12.5px;
+  overflow: hidden;
+}
+.dc-nb-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #1e2a3a;
+  background: #111a28;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.dc-nb-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2a3a4e;
+}
+.dc-nb-bar span {
+  margin-left: 8px;
+}
+.dc-nb-cell {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 14px;
+}
+.dc-nb-cell + .dc-nb-cell {
+  border-top: 1px dashed #1e2a3a;
+}
+.dc-nb-prompt {
+  color: #5f7896;
+  font-size: 11.5px;
+  padding-top: 1px;
+}
+.dc-nb-cell.out .dc-nb-prompt {
+  color: var(--primary);
+}
+.dc-nb code {
+  color: #d8e2ee;
+  white-space: normal;
+}
+.dc-nb code b {
+  color: var(--positive);
+  font-weight: 500;
+}
+.dc-nb code em {
+  color: var(--primary);
+  font-style: normal;
+}
+.dc-hero .dc-nb-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  max-width: none;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.dc-nb-stats b {
+  color: #f1f5fa;
+  font-weight: 600;
+}
+.dc-nb table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+.dc-nb th,
+.dc-nb td {
+  text-align: right;
+  padding: 6px 6px;
+  border-top: 1px solid #1a2534;
+  font-weight: 400;
+  color: #c9d6e4;
+  white-space: nowrap;
+}
+.dc-nb thead th {
+  border-top: 0;
+  color: #5f7896;
+  font-size: 11px;
+}
+.dc-nb th:first-child {
+  text-align: left;
+  color: #f1f5fa;
+}
+.dc-nb th small {
+  margin-left: 6px;
+  font-size: 9.5px;
+  color: var(--caution);
+  border: 1px solid color-mix(in oklab, var(--caution) 50%, transparent);
+  border-radius: 3px;
+  padding: 0 3px;
+}
+.dc-nb td.sig {
+  color: var(--positive);
+}
+.dc-nb td:last-child {
+  width: 34%;
+}
+.dc-nb-beta {
+  position: relative;
+  display: block;
+  height: 8px;
+  background: linear-gradient(#2a3a4e, #2a3a4e) 50% 0 / 1px 100% no-repeat;
+}
+.dc-nb-beta i {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 2px;
+}
+.dc-nb-beta i.pos {
+  left: 50%;
+  background: var(--positive);
+}
+.dc-nb-beta i.neg {
+  right: 50%;
+  background: var(--negative);
+}
+.dc-hero .dc-nb-note {
+  max-width: none;
+  margin-top: 8px;
+  font-size: 11px;
+  color: #5f7896;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dc-nb tbody tr {
+    animation: dc-nb-in 0.45s both cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .dc-nb-beta i {
+    transition: width 0.4s ease;
+  }
+  @keyframes dc-nb-in {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+  }
+}
+@media (max-width: 980px) {
+  .dc-hero {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 730px) {
+  .dc-nb {
+    overflow-x: auto;
+    margin-bottom: 18px;
+  }
+}
+.delivery .dc-nb thead,
+.delivery .dc-nb thead tr,
+.delivery .dc-nb thead th {
+  background: transparent;
+  text-transform: none;
+  letter-spacing: 0;
 }
